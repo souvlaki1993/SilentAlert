@@ -362,7 +362,7 @@
             </svg>
           </div>
           <div class="radar-legend" aria-label="Sound icon examples"><span class="radar-legend-item">🚗 CAR</span><span class="radar-legend-item">🏍️ MOTORCYCLE</span><span class="radar-legend-item">🗣️ PEOPLE</span><span class="radar-legend-item">🚨 SIREN</span><span class="radar-legend-item">🐕 ANIMAL</span><span class="radar-legend-item">🔔 BELL</span></div>
-          <div class="calibration-status" id="northReferenceNote" style="margin:0 0 7px">Enable the compass to orient sound estimates. Without a heading, positions remain phone-relative.</div><div class="radar-caption"><span id="soundRadarMode">WAITING FOR AUDIO</span><span id="soundRadarBearing">0–10 M RANGE · BEARING UNCERTAIN</span></div>
+          <div class="calibration-status" id="northReferenceNote" style="margin:0 0 7px">Enable the compass to orient sound estimates. Without a heading, positions remain phone-relative.</div><div class="setting-row" style="margin:0 0 8px"><div class="setting-head"><div><div class="setting-title">Magnetic declination correction</div><div class="setting-description">East is positive; west is negative. Use a current local WMM declination if automatic lookup is unavailable.</div></div><div class="setting-value" style="display:flex;gap:5px;align-items:center"><input id="magneticDeclinationInput" type="number" step="0.1" placeholder="°" aria-label="Magnetic declination in degrees" style="width:68px;background:#101722;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;text-align:right"><button class="range-btn" id="applyDeclinationBtn" type="button">APPLY</button></div></div></div><div class="radar-caption"><span id="soundRadarMode">WAITING FOR AUDIO</span><span id="soundRadarBearing">0–10 M RANGE · BEARING UNCERTAIN</span></div>
           <div class="radar-stats">
             <div class="stat-cell"><div class="stat-label">RELATIVE SIGNAL</div><div class="stat-value" id="soundRadarStrength">0<span class="stat-unit">%</span></div></div>
             <div class="stat-cell"><div class="stat-label">BEARING</div><div class="stat-value" id="soundRadarDirection" style="font-size:13px">UNKNOWN</div></div>
@@ -1059,6 +1059,16 @@
         }catch(error){logEvent('True-north correction unavailable',error?.message||'Declination lookup failed.','warn');resolve(false);}
       },error=>{logEvent('Location not available for declination',error?.message||'Location permission was not granted.','warn');resolve(false);},{enableHighAccuracy:false,timeout:10000,maximumAge:86400000}));
     }
+    function applyManualDeclination(){
+      const input=$('magneticDeclinationInput'),value=Number(input?.value);
+      if(!input||input.value.trim()===''||!Number.isFinite(value)||Math.abs(value)>180){toast('Enter a valid declination between −180° and +180°.');return;}
+      state.compassDeclination=value;
+      if(Number.isFinite(state.currentHeading)){
+        state.compassHeading=(state.currentHeading+value+360)%360;state.compassReference='true';state.compassSource='manual declination correction';state.compassAvailable=true;
+      }
+      updateCompassUI();renderAcousticBlips();toast('Declination correction applied.');
+      logEvent('Manual true-north correction applied',`Magnetic declination ${value.toFixed(1)}° east-positive.`);
+    }
     async function enableNorthCompass(){
       if(state.compassEnabled) return;
       if(!('DeviceOrientationEvent' in window)){toast('This browser does not expose a compass sensor.');return;}
@@ -1581,6 +1591,7 @@
     $('walkingAlertToggle').addEventListener('change',e=>{state.walkingAlertEnabled=e.target.checked;});
     $('enableHeadingBtn').addEventListener('click',enableHeadingSensor);
     $('enableNorthCompassBtn').addEventListener('click',enableNorthCompass);
+    $('applyDeclinationBtn').addEventListener('click',applyManualDeclination);
     $('startPanSweepBtn').addEventListener('click',startMonoPanSweep);
     $('finishPanSweepBtn').addEventListener('click',finishMonoPanSweep);
     $('resetMonoPanBtn').addEventListener('click',resetMonoPanEstimate);
