@@ -806,7 +806,7 @@
       if(!item||Date.now()-(item.lastActiveAt||item.timestamp)>6500) return;
       item.category=category; item.score=score; item.label=label;
       updateAcousticRadar();
-      if(state.walkingAlertEnabled&&navigator.vibrate){try{if(category==='alarm')navigator.vibrate([180,70,180,70,320]);else if(category==='vehicle')navigator.vibrate([120,60,120]);else if(category==='impact')navigator.vibrate([220,80,220]);}catch(_){}}
+      if(state.walkingAlertEnabled&&navigator.vibrate&&item.hapticCategory!==category){item.hapticCategory=category;try{if(category==='alarm')navigator.vibrate([180,70,180,70,320]);else if(category==='vehicle')navigator.vibrate([120,60,120]);else if(category==='impact')navigator.vibrate([220,80,220]);}catch(_){}}
       renderAcousticEvents(); renderAcousticBlips();
     }
     function renderAcousticEvents() {
