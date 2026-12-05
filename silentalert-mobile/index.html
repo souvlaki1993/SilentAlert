@@ -38,7 +38,7 @@
         if (!response.ok) throw new Error("Could not load app package segment: " + url);
         return response.text();
       }));
-      const encoded = encodedParts.join("").replace(/\\s+/g, "");
+      const encoded = encodedParts.join("");
       if (encoded.length % 4 !== 0) throw new Error("The app package is incomplete. Reload this page.");
       const binary = atob(encoded);
       const bytes = new Uint8Array(binary.length);
