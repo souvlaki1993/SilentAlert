@@ -34,7 +34,7 @@
     body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--text); background: radial-gradient(ellipse at 50% -12%, rgba(52, 108, 139, .18), transparent 48%), var(--bg); }
     button, input, select { font: inherit; }
     button { color: inherit; }
-    .app-shell { width: 100%; max-width: 560px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 0 16px calc(92px + var(--safe-bottom)); }
+    .app-shell { width: 100%; max-width: 900px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 0 16px calc(92px + var(--safe-bottom)); }
     .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 0 13px; background: linear-gradient(180deg, rgba(9,13,20,.98), rgba(9,13,20,.88)); backdrop-filter: blur(14px); }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(145deg, rgba(85,214,232,.22), rgba(85,214,232,.05)); border: 1px solid rgba(85,214,232,.26); color: var(--cyan); flex: 0 0 auto; }
@@ -55,12 +55,12 @@
 #monitorScreen .sound-alert-icon{width:32px;height:32px;border-radius:10px;font-size:18px}
 #monitorScreen .sound-alert-title{font-size:15px}
 #monitorScreen .sound-alert-level{font-size:19px}
-#monitorScreen #acousticRadarPanel{padding:11px;margin-bottom:8px;border-radius:16px}
+#monitorScreen #acousticRadarPanel{padding:clamp(10px,2vw,20px);margin-bottom:8px;border-radius:16px}
 #monitorScreen #acousticRadarPanel .panel-head{margin-bottom:4px}
 #monitorScreen #acousticRadarPanel .panel-title{font-size:11px}
 #monitorScreen #acousticRadarPanel .panel-kicker{font-size:9px}
-#monitorScreen .sound-radar-wrap{max-width:320px}
-#monitorScreen .sound-radar{max-height:none}
+#monitorScreen .sound-radar-wrap{width:min(100%,78dvh,640px);max-width:640px;margin:0 auto}
+#monitorScreen .sound-radar{display:block;width:100%;height:auto;max-height:none;aspect-ratio:1/1}
 #monitorScreen #acousticRadarPanel .radar-caption{font-size:9px;margin-top:-2px}
 #monitorScreen #acousticRadarPanel .radar-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
 #monitorScreen #acousticRadarPanel .radar-stats .stat-cell:first-child{display:none}
@@ -84,7 +84,9 @@
 #monitorScreen #audioPanel .button-row{margin-top:7px}
 #monitorScreen #audioPanel .btn{min-height:38px}
 #lidarScreen #radarPanel{margin-top:10px}
-@media(max-height:740px){#monitorScreen .sound-radar-wrap{max-width:280px}#monitorScreen #acousticRadarPanel{padding:9px}}
+@media(max-height:620px){#monitorScreen .sound-radar-wrap{width:min(100%,68dvh,560px)}#monitorScreen #acousticRadarPanel{padding:8px}}
+@media(min-width:760px){.app-shell{padding-left:28px;padding-right:28px}.bottom-nav{padding-left:28px;padding-right:28px}#monitorScreen #acousticRadarPanel{padding:20px}#monitorScreen .acoustic-event-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}}
+@media(max-width:380px){.app-shell{padding-left:10px;padding-right:10px}#monitorScreen .sound-radar-wrap{width:100%}#monitorScreen #acousticRadarPanel .panel-kicker{font-size:8px}#monitorScreen .radar-caption{font-size:8px}}
 
     @keyframes appear { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: none; } }
     .eyebrow { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
@@ -161,13 +163,15 @@
     .radar-blip.impact { fill: #ffbf69; color: #ffbf69; }
     .radar-blip.vehicle { fill: #66e0a3; color: #66e0a3; }
     .radar-blip.alarm { fill: #ff5368; color: #ff5368; }
+    .radar-blip.animal { fill:#d4a7ff; color:#d4a7ff; }
+    .radar-blip.footsteps { fill:#9bd8ff; color:#9bd8ff; }
+    .radar-blip.bell { fill:#ffd36e; color:#ffd36e; }
+    .radar-blip.music { fill:#d9a2ff; color:#d9a2ff; }
+    .radar-blip.nature { fill:#6ed8d0; color:#6ed8d0; }
+    .radar-blip.machinery { fill:#aebdca; color:#aebdca; }
     .radar-blip-label { font-size: 10px; font-weight: 950; text-anchor: middle; dominant-baseline: central; fill: #08111b; pointer-events: none; }
     .radar-legend { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin:0 0 8px; }
     .radar-legend-item { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:8px; font-weight:900; letter-spacing:.08em; }
-    .radar-legend-item i { width:8px; height:8px; border-radius:50%; display:inline-block; background:#b5c4d4; box-shadow:0 0 8px currentColor; }
-    .radar-legend-item.siren i { background:#ff5368; color:#ff5368; }
-    .radar-legend-item.vehicle i { background:#66e0a3; color:#66e0a3; }
-    .radar-legend-item.speech i { background:#7b9cff; color:#7b9cff; }
     .acoustic-classifier-status { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 10px; margin-top:11px; border:1px solid rgba(85,214,232,.14); border-radius:11px; background:rgba(85,214,232,.045); color:#b9cad8; font-size:9px; line-height:1.4; }
     .acoustic-classifier-status strong { color:var(--cyan); font-size:9px; letter-spacing:.07em; }
     .acoustic-history { margin-top:14px; }
@@ -253,7 +257,7 @@
     .sensor-sub { color: var(--muted); font-size: 9px; margin-top: 3px; }
     .sensor-value { text-align: right; font-size: 12px; font-weight: 800; }
     .sensor-value small { color: var(--muted); font-size: 9px; font-weight: 600; }
-    .bottom-nav { position: fixed; z-index: 10; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 560px); padding: 9px 18px calc(9px + var(--safe-bottom)); display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(10,15,23,.94); backdrop-filter: blur(18px); border-top: 1px solid rgba(160,184,210,.12); }
+    .bottom-nav { position: fixed; z-index: 10; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 900px); padding: 9px 18px calc(9px + var(--safe-bottom)); display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(10,15,23,.94); backdrop-filter: blur(18px); border-top: 1px solid rgba(160,184,210,.12); }
     .nav-btn { border: 0; background: transparent; color: var(--muted-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 5px; font-size: 9px; letter-spacing: .1em; font-weight: 850; cursor: pointer; }
     .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; }
     .nav-btn.active { color: var(--cyan); }
@@ -341,7 +345,7 @@
               <circle class="user-core" cx="160" cy="160" r="8"/><text class="radar-label" x="160" y="181" text-anchor="middle">MIC</text>
             </svg>
           </div>
-          <div class="radar-legend" aria-label="Sound category legend"><span class="radar-legend-item siren"><i></i>SIREN</span><span class="radar-legend-item vehicle"><i></i>VEHICLE</span><span class="radar-legend-item speech"><i></i>SPEECH</span></div>
+          <div class="radar-legend" aria-label="Sound icon examples"><span class="radar-legend-item">🚗 CAR</span><span class="radar-legend-item">🏍️ MOTORCYCLE</span><span class="radar-legend-item">🗣️ PEOPLE</span><span class="radar-legend-item">🚨 SIREN</span><span class="radar-legend-item">🐕 ANIMAL</span><span class="radar-legend-item">🔔 BELL</span></div>
           <div class="radar-caption"><span id="soundRadarMode">WAITING FOR AUDIO</span><span id="soundRadarBearing">0–10 M RANGE · BEARING UNCERTAIN</span></div>
           <div class="radar-stats">
             <div class="stat-cell"><div class="stat-label">RELATIVE SIGNAL</div><div class="stat-value" id="soundRadarStrength">0<span class="stat-unit">%</span></div></div>
@@ -654,10 +658,41 @@
     function mapAcousticCategory(label) {
       const value=String(label||'').toLowerCase();
       if(/alarm|siren|smoke detector|fire alarm|car alarm|reversing beep/.test(value)) return 'alarm';
-      if(/speech|conversation|narration|monologue|shout|yell|whisper|babbling|child speech|screaming|laughter|laugh/.test(value)) return 'speech';
-      if(/vehicle|car |truck|motorcycle|bus |engine|traffic|roadway|train|rail transport|horn/.test(value)) return 'vehicle';
+      if(/speech|conversation|narration|monologue|shout|yell|whisper|babbling|child speech|screaming|laughter|laugh|crowd|people talking|children playing/.test(value)) return 'speech';
+      if(/vehicle|car |truck|motorcycle|motorbike|bus |engine|traffic|roadway|train|rail transport|aircraft|helicopter|vehicle horn|car passing/.test(value)) return 'vehicle';
+      if(/dog|bark|barking|cat|meow|bird|chirp|animal|horse|cow/.test(value)) return 'animal';
+      if(/footstep|walking|running|shoe/.test(value)) return 'footsteps';
+      if(/doorbell|bell|chime|telephone ring|ringtone/.test(value)) return 'bell';
+      if(/music|musical instrument|singing|guitar|piano|drum/.test(value)) return 'music';
+      if(/rain|thunder|wind|water|wave|stream|pouring/.test(value)) return 'nature';
       if(/bang|knock|tap|thump|crash|clap|clapping|slam|impact|smash|door slam|wood hit|metal hit|glass break|explosion/.test(value)) return 'impact';
+      if(/machine|machinery|power tool|drill|saw|fan|air conditioner/.test(value)) return 'machinery';
       return null;
+    }
+    function soundDescriptor(label,category) {
+      const value=String(label||'').toLowerCase();
+      if(/police siren/.test(value)) return {name:'Police siren',icon:'🚨'};
+      if(/siren|alarm|smoke detector|fire alarm|car alarm|reversing beep/.test(value)) return {name:'Siren / alarm',icon:'🚨'};
+      if(/motorcycle|motorbike/.test(value)) return {name:'Motorcycle',icon:'🏍️'};
+      if(/truck/.test(value)) return {name:'Truck',icon:'🚚'};
+      if(/bus/.test(value)) return {name:'Bus',icon:'🚌'};
+      if(/train|rail transport/.test(value)) return {name:'Train',icon:'🚆'};
+      if(/aircraft|helicopter/.test(value)) return {name:'Aircraft',icon:'🚁'};
+      if(/car|vehicle|engine|traffic|roadway|horn/.test(value)) return {name:'Car / vehicle',icon:'🚗'};
+      if(/crowd|people talking|children playing/.test(value)) return {name:'People / crowd',icon:'👥'};
+      if(/speech|conversation|narration|monologue|shout|yell|whisper|babbling|child speech|screaming|laughter|laugh/.test(value)) return {name:'People / speech',icon:'🗣️'};
+      if(/dog|bark/.test(value)) return {name:'Dog',icon:'🐕'};
+      if(/cat|meow/.test(value)) return {name:'Cat',icon:'🐈'};
+      if(/bird|chirp/.test(value)) return {name:'Bird',icon:'🐦'};
+      if(/horse/.test(value)) return {name:'Horse',icon:'🐎'};
+      if(/footstep|walking|running|shoe/.test(value)) return {name:'Footsteps',icon:'👣'};
+      if(/doorbell|bell|chime|telephone ring|ringtone/.test(value)) return {name:'Bell / chime',icon:'🔔'};
+      if(/rain|thunder|wind|water|wave|stream|pouring/.test(value)) return {name:'Weather / water',icon:'🌧️'};
+      if(/music|guitar|piano|drum|singing|musical instrument/.test(value)) return {name:'Music',icon:'🎵'};
+      if(/bang|knock|tap|thump|crash|clap|clapping|slam|impact|smash|door slam|wood hit|metal hit|glass break|explosion/.test(value)) return {name:'Impact',icon:'💥'};
+      if(/machine|machinery|power tool|drill|saw|fan|air conditioner/.test(value)) return {name:'Machinery',icon:'⚙️'};
+      const defaults={alarm:{name:'Siren / alarm',icon:'🚨'},speech:{name:'People / speech',icon:'🗣️'},vehicle:{name:'Vehicle',icon:'🚗'},animal:{name:'Animal',icon:'🐾'},footsteps:{name:'Footsteps',icon:'👣'},bell:{name:'Bell / chime',icon:'🔔'},music:{name:'Music',icon:'🎵'},nature:{name:'Weather / water',icon:'🌧️'},impact:{name:'Impact',icon:'💥'},machinery:{name:'Machinery',icon:'⚙️'}};
+      return defaults[category]||{name:'Unknown sound',icon:'❔'};
     }
     function classifyAudioWindow(samples,sampleRate) {
       if(!state.classifierReady||!state.classifier||!state.micOn) return;
@@ -754,12 +789,11 @@
       $('acousticHistoryCount').textContent=`${state.acousticEvents.length} THIS SESSION`;
       if(!state.acousticEvents.length) { list.innerHTML='<div class="acoustic-empty">No sound events yet. Start monitoring to build a temporary session history.</div>'; return; }
       list.innerHTML='';
-      const icons={unknown:'?',speech:'S',impact:'!',vehicle:'V',alarm:'A'};
-      const labels={unknown:'Unknown sound',speech:'Speech',impact:'Impact',vehicle:'Vehicle',alarm:'Siren / alarm'};
       state.acousticEvents.slice(0,8).forEach(event=>{
+        const descriptor=soundDescriptor(event.label,event.category);
         const row=document.createElement('div'); row.className='acoustic-event';
-        const icon=document.createElement('div'); icon.className='acoustic-event-icon '+event.category; icon.textContent=icons[event.category]||'?';
-        const copy=document.createElement('div'); const name=document.createElement('div'); name.className='acoustic-event-name'; name.textContent=labels[event.category]||'Unknown sound';
+        const icon=document.createElement('div'); icon.className='acoustic-event-icon '+event.category; icon.textContent=descriptor.icon;
+        const copy=document.createElement('div'); const name=document.createElement('div'); name.className='acoustic-event-name'; name.textContent=descriptor.name;
         const detail=document.createElement('div'); detail.className='acoustic-event-detail'; detail.textContent=`${event.category==='unknown'?'Unclassified':event.label} · ${event.direction?event.direction.toUpperCase():'bearing ?'} · ${event.distanceM==null?'range ?':event.distanceM.toFixed(1)+' m est.'}`;
         copy.append(name,detail);
         const meta=document.createElement('div'); meta.className='acoustic-event-meta'; meta.textContent=`${event.peakLevel||event.level}% · ${new Date(event.timestamp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
@@ -779,8 +813,9 @@
         const radius=event.distanceM==null?120:Math.max(6,Math.min(120,(event.distanceM/10)*120));
         const x=160+radius*Math.cos(rad),y=160+radius*Math.sin(rad);
         const category=event.category||'unknown';
-        const glyph={alarm:'!',speech:'S',vehicle:'V',impact:'•',unknown:'?'}[category]||'?';
-        const baseRadius=category==='alarm'?11:category==='vehicle'?10:category==='speech'?9.5:7.5;
+        const descriptor=soundDescriptor(event.label,category);
+        const glyph=descriptor.icon;
+        const baseRadius=category==='alarm'?16:category==='vehicle'?15:category==='speech'?14:13;
         const markerRadius=Math.min(20,baseRadius+(event.peakLevel||event.level)*.095);
         const halo=document.createElementNS('http://www.w3.org/2000/svg','circle');
         halo.setAttribute('cx',x.toFixed(1)); halo.setAttribute('cy',y.toFixed(1)); halo.setAttribute('r',(markerRadius+6).toFixed(1));
@@ -789,10 +824,10 @@
         const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
         circle.setAttribute('cx',x.toFixed(1)); circle.setAttribute('cy',y.toFixed(1)); circle.setAttribute('r',markerRadius.toFixed(1));
         circle.setAttribute('class','radar-blip '+category+(event.direction?'':' bearing-unknown')); circle.setAttribute('opacity',opacity.toFixed(2));
-        const title=document.createElementNS('http://www.w3.org/2000/svg','title'); title.textContent=`${category==='alarm'?'Siren / alarm':category==='unknown'?'Unknown sound':category} · ${event.label||'classification pending'} · ${event.direction||'bearing unknown'} · ${event.distanceM==null?'distance uncalibrated':event.distanceM.toFixed(1)+' metres estimated'} · relative level ${event.level}%`;
+        const title=document.createElementNS('http://www.w3.org/2000/svg','title'); title.textContent=`${descriptor.name} · ${event.label||'classification pending'} · ${event.direction||'bearing unknown'} · ${event.distanceM==null?'distance uncalibrated':event.distanceM.toFixed(1)+' metres estimated'} · relative level ${event.level}%`;
         circle.appendChild(title); group.appendChild(circle);
         const markerText=document.createElementNS('http://www.w3.org/2000/svg','text');
-        markerText.setAttribute('x',x.toFixed(1)); markerText.setAttribute('y',y.toFixed(1)); markerText.setAttribute('class','radar-blip-label'); markerText.setAttribute('font-size',category==='alarm'?'14':'11'); markerText.textContent=glyph; markerText.setAttribute('opacity',opacity.toFixed(2)); group.appendChild(markerText);
+        markerText.setAttribute('x',x.toFixed(1)); markerText.setAttribute('y',y.toFixed(1)); markerText.setAttribute('class','radar-blip-label'); markerText.setAttribute('font-size',category==='alarm'?'21':'19'); markerText.setAttribute('font-family','Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif'); markerText.textContent=glyph; markerText.setAttribute('opacity',opacity.toFixed(2)); group.appendChild(markerText);
       });
     }
     function updateAcousticRadar() {
