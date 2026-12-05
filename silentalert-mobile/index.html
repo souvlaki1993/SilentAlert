@@ -59,11 +59,11 @@
 #monitorScreen #acousticRadarPanel .panel-head{margin-bottom:4px}
 #monitorScreen #acousticRadarPanel .panel-title{font-size:11px}
 #monitorScreen #acousticRadarPanel .panel-kicker{font-size:9px}
-#monitorScreen .sound-radar-wrap{width:min(calc(100% + 36px),94dvh,920px);max-width:920px;margin:0 auto}
+#monitorScreen .sound-radar-wrap{width:min(100%,min(94vw,920px));max-width:920px;margin:0 auto;min-width:0;flex:0 1 auto}
 #monitorScreen .sound-radar{display:block;width:100%;height:auto;max-height:none;aspect-ratio:1/1}
 #monitorScreen #acousticRadarPanel .radar-caption{font-size:9px;margin-top:-2px}
 #monitorScreen #acousticRadarPanel .radar-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
-#monitorScreen #acousticRadarPanel .radar-stats .stat-cell:first-child{display:none}
+#monitorScreen #acousticRadarPanel .radar-stats .stat-cell:first-child{display:block}
 #monitorScreen #acousticRadarPanel .stat-cell{padding:7px}
 #monitorScreen #acousticRadarPanel .stat-value{font-size:13px!important;margin-top:3px}
 #monitorScreen .channel-strip{display:none!important}
@@ -144,7 +144,7 @@
     .stat-unit { color: var(--muted); font-size: 10px; font-weight: 600; }
     .sound-radar-wrap { width: 100%; max-width: 340px; margin: 0 auto; position: relative; }
     .radar-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
-    .range-switch{display:flex;gap:5px;align-items:center}
+    .range-switch{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
     .range-btn,.radar-fullscreen-btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c8d7e5;border-radius:9px;padding:8px 11px;font-size:10px;font-weight:900;letter-spacing:.04em}
     .range-btn.active{color:var(--cyan);border-color:rgba(85,214,232,.55);background:rgba(85,214,232,.12)}
     .radar-fullscreen-btn{color:var(--cyan)}
@@ -154,7 +154,7 @@
     body.radar-fullscreen #monitorScreen{position:fixed;inset:0;z-index:100;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px));overflow:auto}
     body.radar-fullscreen #acousticRadarPanel{min-height:100%;margin:0;border:0;border-radius:0;padding:8px 0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
     body.radar-fullscreen #acousticRadarPanel .panel-head{margin-bottom:10px}
-    body.radar-fullscreen #acousticRadarPanel .sound-radar-wrap{width:min(calc(100vw - 4px),calc(100dvh - 76px),1040px);max-width:1040px;margin:auto}
+    body.radar-fullscreen #acousticRadarPanel .sound-radar-wrap{width:min(100%,calc(100dvh - 150px),1040px);max-width:1040px;margin:auto}
     body.radar-fullscreen #acousticRadarPanel .acoustic-history,body.radar-fullscreen #acousticRadarPanel .mono-pan-panel,body.radar-fullscreen #acousticRadarPanel .radar-note{display:none!important}
     body.radar-fullscreen #acousticRadarPanel .radar-caption{font-size:11px;margin:8px 0}
     body.radar-fullscreen #acousticRadarPanel .radar-stats{max-width:620px;width:100%;margin:8px auto 0}
@@ -166,10 +166,10 @@
     .sound-radar .source-marker { fill: var(--amber); stroke: rgba(255,191,105,.30); stroke-width: 7; filter: drop-shadow(0 0 8px rgba(255,191,105,.42)); opacity: 0; }
     .sound-radar .user-core { fill: #dffaff; stroke: rgba(85,214,232,.4); stroke-width: 7; }
     .sound-radar .radar-label { font-size: 9px; fill: #8295a9; font-weight: 750; letter-spacing: 1px; }
-    .sound-radar .range-label { font-size: 8px; fill: #65798e; }
+    .sound-radar .range-label { font-size: 10px; font-weight: 850; fill: #d3e2ef; paint-order: stroke; stroke: #0b121c; stroke-width: 3px; stroke-linejoin: round; }
     .sound-radar .radar-sweep-fill { fill: rgba(85,214,232,.10); stroke: rgba(85,214,232,.10); stroke-width: 1; }
     .sound-radar .radar-sweep-line { stroke: rgba(112,232,245,.9); stroke-width: 1.7; filter: drop-shadow(0 0 5px rgba(85,214,232,.55)); }
-    .sound-radar .sweep-group { opacity: .12; transform-box: view-box; transform-origin: 180px 180px; }
+    .sound-radar .sweep-group { opacity: .12; transform-box: view-box; transform-origin: 260px 260px; }
     .sound-radar.running .sweep-group { opacity: 1; animation: acousticSweep 4.8s linear infinite; }
     @keyframes acousticSweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .radar-blip { stroke: rgba(255,255,255,.82); stroke-width: 1; filter: drop-shadow(0 0 3px currentColor); }
@@ -201,7 +201,7 @@
     .acoustic-event-icon.vehicle { background:rgba(102,224,163,.13); color:#86eab5; }
     .acoustic-event-icon.alarm { background:rgba(255,110,122,.13); color:#ff9aa2; }
     .acoustic-event-name { color:#edf4fb; font-size:10px; font-weight:800; }
-    .acoustic-event-detail { color:var(--muted); font-size:9px; margin-top:3px; line-height:1.35; }
+    .acoustic-event-detail { color:var(--muted); font-size:8px; margin-top:2px; line-height:1.3; }
     .acoustic-event-meta { color:var(--muted); font-size:8px; text-align:right; white-space:nowrap; }
     .acoustic-empty { padding:14px 8px; color:var(--muted); text-align:center; font-size:9px; line-height:1.5; }
 
@@ -349,7 +349,7 @@
 
         <section class="panel" id="acousticRadarPanel">
           <div class="panel-head"><div><div class="panel-title">ACOUSTIC RADAR</div><div class="panel-kicker">Stereo bearing guestimate · calibrated relative range</div></div><span class="tag neutral" id="acousticRadarTag">WAITING FOR MIC</span></div>
-          <div class="radar-tools"><div class="range-switch" role="group" aria-label="Radar view range"><button class="range-btn active" data-view-range="10" aria-pressed="true">×1</button><button class="range-btn" data-view-range="3" aria-pressed="false">×3</button><button class="range-btn" data-view-range="2" aria-pressed="false">×5</button></div><span class="tag neutral" id="radarRangeLabel">10 M VIEW</span><button class="radar-fullscreen-btn" id="radarFullscreenBtn" type="button">⛶ FULLSCREEN</button></div>
+          <div class="radar-tools"><div class="range-switch" role="group" aria-label="Radar view range"><button class="range-btn" data-view-range="1" aria-pressed="false">1 m</button><button class="range-btn" data-view-range="3" aria-pressed="false">3 m</button><button class="range-btn" data-view-range="5" aria-pressed="false">5 m</button><button class="range-btn active" data-view-range="10" aria-pressed="true">10 m</button></div><span class="tag neutral" id="radarRangeLabel">10 M VIEW</span><button class="radar-fullscreen-btn" id="radarFullscreenBtn" type="button">⛶ FULLSCREEN</button></div>
           <div class="sound-radar-wrap">
             <svg class="sound-radar" id="soundRadar" viewBox="0 0 520 520" role="img" aria-label="Approximate acoustic radar. Pings show estimated bearing and calibrated relative distance, not guaranteed physical source positions.">
               <circle class="ring" cx="260" cy="260" r="30"/><circle class="ring" cx="260" cy="260" r="60"/><circle class="ring" cx="260" cy="260" r="90"/><circle class="ring" cx="260" cy="260" r="120"/><circle class="ring" cx="260" cy="260" r="150"/><circle class="ring" cx="260" cy="260" r="180"/><circle class="ring" cx="260" cy="260" r="210"/><circle class="ring" cx="260" cy="260" r="240"/>
@@ -366,7 +366,7 @@
           <div class="radar-stats">
             <div class="stat-cell"><div class="stat-label">RELATIVE SIGNAL</div><div class="stat-value" id="soundRadarStrength">0<span class="stat-unit">%</span></div></div>
             <div class="stat-cell"><div class="stat-label">BEARING</div><div class="stat-value" id="soundRadarDirection" style="font-size:13px">UNKNOWN</div></div>
-            <div class="stat-cell"><div class="stat-label">ESTIMATED RANGE</div><div class="stat-value" id="soundRadarDistance" style="font-size:13px">UNCALIBRATED</div></div>
+            <div class="stat-cell"><div class="stat-label">ESTIMATED RANGE · APPROX.</div><div class="stat-value" id="soundRadarDistance" style="font-size:13px">UNCALIBRATED</div></div><div class="stat-cell"><div class="stat-label">CLASSIFICATION CONFIDENCE</div><div class="stat-value" id="soundRadarConfidence" style="font-size:13px">UNKNOWN</div></div>
           </div>
           <div class="acoustic-classifier-status"><span id="acousticClassifierMessage">On-device sound classifier will load when monitoring starts.</span><strong id="acousticClassifierState">MODEL IDLE</strong></div>
           <div class="channel-strip" id="channelStrip" aria-label="Audio channel levels"></div>
@@ -483,12 +483,13 @@
           <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
           <div class="panel-head"><div><div class="panel-title">REFERENCE SOUND · DISTANCE CALIBRATION</div><div class="panel-kicker">Set a known distance, then record a steady reference sound</div></div><span class="tag neutral" id="distanceCalibrationTag">NOT CALIBRATED</span></div>
           <div class="setting-description"><strong>Calibration guide</strong><br>1. Start the microphone and keep the phone in the same position and orientation.<br>2. Use one speaker playing a steady test tone or repeated sound at a fixed volume. Do not change the speaker volume between measurements.<br>3. Measure the speaker distance from the phone microphone, enter it below, then capture for 3 seconds in a quiet room.<br>4. For a better profile, repeat at 1 m, 3 m, 5 m and 10 m, recording each measured level. Keep the same speaker, sound and playback volume.<br>5. Recalibrate if the phone, case, microphone orientation, browser or environment changes.<br><br><strong>Important:</strong> The app reads digital microphone RMS, not calibrated dB SPL. The thresholds shown are relative signal estimates for this phone/session and same sound source—not universal sound-pressure thresholds. Echoes, wind, traffic, AGC and phone processing can change the readings.</div>
-          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Known reference distance</div><div class="setting-description">Use a measured distance from 0.5 to 10 metres.</div></div><div class="setting-value"><input id="referenceDistanceInput" type="number" min="0.5" max="10" step="0.1" value="2" style="width:76px;background:#101722;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;text-align:right"> m</div></div></div>
-          <button class="btn primary" id="calibrateDistanceBtn" style="width:100%;margin-top:9px">CALIBRATE REFERENCE SOUND</button>
-          <div class="calibration-status" id="distanceCalibrationStatus">Distance is unavailable until a reference sound is calibrated. Use the same sound source and volume for best results.</div><div class="calibration-status" id="distanceThresholdGuide" style="margin-top:8px">After calibration, estimated relative RMS thresholds for 1 m, 3 m, 5 m and 10 m will appear here. These are same-source estimates, not dB SPL.</div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Known reference distance</div><div class="setting-description">Measure from the phone microphone to the speaker. Capture each point separately; repeat a point to replace it.</div></div><div class="setting-value"><input id="referenceDistanceInput" type="number" min="0.5" max="10" step="0.1" value="1" style="width:76px;background:#101722;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;text-align:right"> m</div></div></div>
+          <div class="range-switch" style="margin-top:8px;flex-wrap:wrap"><button class="range-btn" type="button" data-cal-distance="1">1 m</button><button class="range-btn" type="button" data-cal-distance="3">3 m</button><button class="range-btn" type="button" data-cal-distance="5">5 m</button><button class="range-btn" type="button" data-cal-distance="10">10 m</button></div>
+          <button class="btn primary" id="calibrateDistanceBtn" style="width:100%;margin-top:9px">CAPTURE THIS DISTANCE · 3 SEC</button>
+          <div class="calibration-status" id="distanceCalibrationStatus">Start the live microphone. Use the same speaker, tone and volume. Capture 1 m, 3 m, 5 m and 10 m points; repeat a point to replace it.</div><div class="calibration-status" id="distanceCalibrationPoints" style="margin-top:8px">Saved points: none</div><div class="calibration-status" id="distanceThresholdGuide" style="margin-top:8px">Calibration values are relative RMS references, not dB SPL or guaranteed ranging.</div>
           <button class="btn ghost" id="resetDistanceCalibrationBtn" style="width:100%;margin-top:9px">RESET DISTANCE CALIBRATION</button>
         </div>
-        <div class="panel hidden" id="monoPanSettings">
+        <div class="panel" id="motionAwarenessPanel"><div class="panel-head"><div><div class="panel-title">PHONE MOTION AWARENESS</div><div class="panel-kicker">Optional accelerometer and gyroscope context</div></div><span class="tag neutral" id="motionSensorTag">OFF</span></div><div class="setting-description">Uses browser motion events when available to detect broad movement changes and strong jolts. It cannot identify nearby objects or reliably determine collision or fall events. Motion samples stay on this device.</div><div class="setting-row"><div class="setting-head"><div><div class="setting-title">Enable motion awareness</div><div class="setting-description">Allow motion and orientation readings while this page is open.</div></div><label class="toggle"><input type="checkbox" id="motionAwarenessToggle"><span></span></label></div></div><div class="setting-row"><div class="setting-head"><div><div class="setting-title">Walking alert haptics</div><div class="setting-description">Use stronger vibration patterns for classified alarms and vehicle sounds.</div></div><label class="toggle"><input type="checkbox" id="walkingAlertToggle" checked><span></span></label></div></div><div class="calibration-status" id="motionSensorStatus">Motion sensing is off. Enable it to check whether this browser exposes accelerometer data.</div></div><div class="panel hidden" id="monoPanSettings">
           <div class="panel-head"><div><div class="panel-title">MONO ACOUSTIC PAN SCAN</div><div class="panel-kicker">Use the phone's orientation and relative intensity peak</div></div><span class="tag neutral" id="headingSensorTag">ORIENTATION OFF</span></div>
           <div class="setting-description">With one microphone channel, a stationary phone cannot distinguish left from right. This experimental scan uses the phone's orientation while you slowly turn it: the strongest detected signal during the sweep becomes the estimated direction. Hold the phone at one fixed position, keep the microphone aimed outward, and rotate horizontally across the active sound.</div>
           <div class="sensor-row"><div><div class="sensor-name">Phone orientation sensor</div><div class="sensor-sub">Gyroscope / compass heading; no location data</div></div><div class="sensor-value" id="headingSensorStatus">NOT ENABLED</div></div>
@@ -546,6 +547,7 @@
     'use strict';
     const $ = (id) => document.getElementById(id);
     const state = {
+      motionEnabled:false, motionAvailable:false, motionLastAt:0, motionLastMagnitude:0, motionLastAlertAt:0, walkingAlertEnabled:true,
       mode: 'live', micOn: false, micDetected: false, micLevel: 0, sensitivity: 18,
       obstacle: true, distance: 145, autoObstacle: false, movingObstacle: false,
       directionEnabled: false, direction: null, directionIntensity: 65,
@@ -579,7 +581,7 @@
         state.calibrationChannelCount = savedCalibration.channelCount || 0;
       }
     } catch (_) { state.calibrationProfiles = {}; }
-    try { const savedDistance=JSON.parse(localStorage.getItem(DISTANCE_CALIBRATION_KEY)||'null'); if(savedDistance && Number(savedDistance.referenceRms)>0 && Number(savedDistance.referenceDistance)>0) state.distanceCalibration=savedDistance; } catch (_) { state.distanceCalibration=null; }
+    try { const savedDistance=JSON.parse(localStorage.getItem(DISTANCE_CALIBRATION_KEY)||'null'); if(savedDistance && Array.isArray(savedDistance.points) && savedDistance.points.length) state.distanceCalibration=savedDistance; else if(savedDistance && Number(savedDistance.referenceRms)>0 && Number(savedDistance.referenceDistance)>0) state.distanceCalibration={points:[{distance:Number(savedDistance.referenceDistance),rms:Number(savedDistance.referenceRms)}],createdAt:savedDistance.createdAt||Date.now(),channelCount:savedDistance.channelCount||0}; } catch (_) { state.distanceCalibration=null; }
     function normalizedVector(values) {
       const sum = values.reduce((a,b)=>a+Math.max(0,b||0),0);
       return sum > 0 ? values.map(v=>Math.max(0,v||0)/sum) : values.map(()=>0);
@@ -742,23 +744,23 @@
       });
     }
     function estimateDistanceMeters(currentRms) {
-      const calibration=state.distanceCalibration;
-      const current=Number(currentRms)||0;
-      if(!calibration || !(calibration.referenceRms>0) || current<0.00005) return null;
-      // Sound pressure amplitude approximately follows 1/r in a free field.
-      // This is only a same-source/same-volume estimate, not general-purpose ranging.
-      const estimate=calibration.referenceDistance*(calibration.referenceRms/current);
-      return Math.max(0.5,Math.min(10,estimate));
+      const points=(state.distanceCalibration?.points||[]).filter(p=>Number(p.distance)>0&&Number(p.rms)>0).sort((a,b)=>a.rms-b.rms);
+      const current=Number(currentRms)||0; if(!points.length||current<0.00005)return null;
+      if(points.length===1)return Math.max(0.5,Math.min(10,points[0].distance*points[0].rms/current));
+      const x=Math.log(current);let lower=points[0],upper=points[points.length-1];
+      for(let i=1;i<points.length;i++){if(current<=points[i].rms){lower=points[i-1];upper=points[i];break;}}
+      const lx=Math.log(lower.rms),ux=Math.log(upper.rms),ratio=ux===lx?0:(x-lx)/(ux-lx);
+      return Math.max(0.5,Math.min(10,Math.exp(Math.log(lower.distance)+ratio*(Math.log(upper.distance)-Math.log(lower.distance)))));
     }
+    function distanceConfidenceLabel(){const n=(state.distanceCalibration?.points||[]).length;return n>=4?'MEDIUM':n>=2?'LOW':'VERY LOW';}
     function updateDistanceCalibrationUI() {
-      const cal=state.distanceCalibration;
-      if($('distanceCalibrationTag')) $('distanceCalibrationTag').textContent=cal?'REFERENCE SET':'NOT CALIBRATED';
-      if($('distanceCalibrationTag')) $('distanceCalibrationTag').className='tag '+(cal?'simulated':'neutral');
-      if($('distanceCalibrationStatus') && !state.distanceCalibrationCapture) $('distanceCalibrationStatus').textContent=cal?`Reference saved at ${Number(cal.referenceDistance).toFixed(1)} m. Keep the same source, sound and playback volume for subsequent estimates.`:'Distance is unavailable until a reference sound is calibrated. Use the same sound source and volume for best results.';
-      if($('resetDistanceCalibrationBtn')) $('resetDistanceCalibrationBtn').disabled=!cal;
-      if($('soundRadarDistance') && !state.acousticEvents.length) $('soundRadarDistance').textContent=cal?'READY':'UNCALIBRATED';
-      const guide=$('distanceThresholdGuide');
-      if(guide) guide.textContent=cal?['Estimated relative RMS guide (same source + fixed volume):',...[1,3,5,10].map(d=>`${d} m ≈ RMS ${(cal.referenceRms*cal.referenceDistance/d).toFixed(4)} · reference ${cal.referenceDistance.toFixed(1)} m = ${cal.referenceRms.toFixed(4)}`),'Not dB SPL; use as a repeatable reference only.'].join(' | '):'After calibration, estimated relative RMS thresholds for 1 m, 3 m, 5 m and 10 m will appear here. These are same-source estimates, not dB SPL.';
+      const points=(state.distanceCalibration?.points||[]).slice().sort((a,b)=>a.distance-b.distance),count=points.length;
+      if($('distanceCalibrationTag')){$('distanceCalibrationTag').textContent=count?count+'/4 POINTS':'NOT CALIBRATED';$('distanceCalibrationTag').className='tag '+(count>=4?'simulated':'neutral');}
+      if($('distanceCalibrationStatus')&&!state.distanceCalibrationCapture)$('distanceCalibrationStatus').textContent=count?'Captured '+count+' distance point(s). Use the same source, sound and volume; tap a distance again to replace it.':'Start the live microphone, then capture reference points at known distances.';
+      if($('distanceCalibrationPoints'))$('distanceCalibrationPoints').textContent='Saved points: '+(count?points.map(p=>p.distance.toFixed(1)+' m · RMS '+p.rms.toFixed(4)).join('  |  '):'none');
+      if($('resetDistanceCalibrationBtn'))$('resetDistanceCalibrationBtn').disabled=!count;
+      if($('distanceThresholdGuide'))$('distanceThresholdGuide').textContent=count?'Relative RMS references · '+points.map(p=>p.distance.toFixed(1)+' m: '+p.rms.toFixed(4)).join(' · ')+' · '+distanceConfidenceLabel()+' confidence only. Not dB SPL; same source and fixed volume required.':'Capture 1 m, 3 m, 5 m and 10 m. These are relative RMS references, not dB SPL.';
+      if($('soundRadarDistance')&&!state.acousticEvents.length)$('soundRadarDistance').textContent=count?'READY':'UNCALIBRATED';
     }
     function finishDistanceCalibration() {
       const capture=state.distanceCalibrationCapture; if(!capture) return;
@@ -768,10 +770,11 @@
         $('distanceCalibrationStatus').textContent='Not enough reference sound was captured. Keep the sound steady and try again.';
         updateDistanceCalibrationUI(); return;
       }
-      state.distanceCalibration={referenceDistance:capture.distance,referenceRms:average,createdAt:Date.now(),channelCount:state.channelCount};
+      const points=(state.distanceCalibration?.points||[]).filter(p=>Math.abs(p.distance-capture.distance)>0.05); points.push({distance:capture.distance,rms:average,capturedAt:Date.now()});
+      state.distanceCalibration={points:points.sort((a,b)=>a.distance-b.distance),createdAt:Date.now(),channelCount:state.channelCount};
       try { localStorage.setItem(DISTANCE_CALIBRATION_KEY,JSON.stringify(state.distanceCalibration)); } catch(_){}
-      $('distanceCalibrationStatus').textContent=`Reference captured at ${capture.distance.toFixed(1)} m. Distance pings are now enabled. Keep the same sound source and playback volume for useful estimates.`;
-      logEvent('Acoustic distance reference calibrated',`Reference sound at ${capture.distance.toFixed(1)} m · relative RMS baseline saved locally`);
+      $('distanceCalibrationStatus').textContent=`Saved ${capture.distance.toFixed(1)} m reference. Repeat this distance or capture another point.`;
+      logEvent('Acoustic distance reference saved',`Reference at ${capture.distance.toFixed(1)} m · ${points.length} calibration point(s)`);
       updateDistanceCalibrationUI(); updateAcousticRadar();
     }
     function startDistanceCalibration() {
@@ -792,7 +795,7 @@
     }
     function addAcousticEvent(level,rawRms) {
       const stamp=Date.now();
-      const item={id:`${stamp}-${Math.random().toString(36).slice(2,7)}`,timestamp:stamp,lastActiveAt:stamp,level:Math.max(0,Math.min(100,Math.round(level))),peakLevel:Math.max(0,Math.min(100,Math.round(level))),category:'unknown',score:0,label:'Analyzing sound…',direction:state.micEstimatedDirection||null,distanceM:estimateDistanceMeters(rawRms),rawRms:Number(rawRms)||0};
+      const item={id:`${stamp}-${Math.random().toString(36).slice(2,7)}`,timestamp:stamp,lastActiveAt:stamp,level:Math.max(0,Math.min(100,Math.round(level))),peakLevel:Math.max(0,Math.min(100,Math.round(level))),category:'unknown',score:0,label:'Analyzing sound…',direction:state.micEstimatedDirection||null,distanceM:estimateDistanceMeters(rawRms),distanceConfidence:distanceConfidenceLabel(),directionConfidence:state.directionConfidence||0,rawRms:Number(rawRms)||0};
       state.acousticEvents.unshift(item); state.acousticEvents=state.acousticEvents.slice(0,20); state.lastAcousticEventId=item.id;
       renderAcousticEvents(); renderAcousticBlips();
       return item;
@@ -801,6 +804,7 @@
       const item=state.acousticEvents.find(event=>event.id===state.lastAcousticEventId);
       if(!item||Date.now()-(item.lastActiveAt||item.timestamp)>6500) return;
       item.category=category; item.score=score; item.label=label;
+      if(state.walkingAlertEnabled&&navigator.vibrate){try{if(category==='alarm')navigator.vibrate([180,70,180,70,320]);else if(category==='vehicle')navigator.vibrate([120,60,120]);else if(category==='impact')navigator.vibrate([220,80,220]);}catch(_){}}
       renderAcousticEvents(); renderAcousticBlips();
     }
     function renderAcousticEvents() {
@@ -813,9 +817,10 @@
         const row=document.createElement('div'); row.className='acoustic-event';
         const icon=document.createElement('div'); icon.className='acoustic-event-icon '+event.category; icon.textContent=descriptor.icon;
         const copy=document.createElement('div'); const name=document.createElement('div'); name.className='acoustic-event-name'; name.textContent=descriptor.name;
-        const detail=document.createElement('div'); detail.className='acoustic-event-detail'; detail.textContent=`${event.category==='unknown'?'Unclassified':event.label} · ${event.direction?event.direction.toUpperCase():'bearing ?'} · ${event.distanceM==null?'range ?':event.distanceM.toFixed(1)+' m est.'}`;
-        copy.append(name,detail);
-        const meta=document.createElement('div'); meta.className='acoustic-event-meta'; meta.textContent=`${event.peakLevel||event.level}% · ${new Date(event.timestamp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
+        const detail=document.createElement('div'); detail.className='acoustic-event-detail'; detail.textContent=`${event.category==='unknown'?'Unclassified':event.label} · ${event.direction?event.direction.toUpperCase():'bearing uncertain'} · ${event.distanceM==null?'range unavailable':event.distanceM.toFixed(1)+' m estimated'}`;
+        const confidence=document.createElement('div'); confidence.className='acoustic-event-detail'; confidence.textContent=`Classification ${event.score>0?Math.round(event.score*100)+'%' : 'pending'} · range confidence ${event.distanceM==null?'—':event.distanceConfidence||'very low'}`;
+        copy.append(name,detail,confidence);
+        const meta=document.createElement('div'); meta.className='acoustic-event-meta'; meta.textContent=`PEAK ${event.peakLevel||event.level}% · ${new Date(event.timestamp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
         row.append(icon,copy,meta); list.appendChild(row);
       });
     }
@@ -882,7 +887,7 @@
         radar.classList.remove('running');
         $('acousticRadarTag').textContent='NOT CONFIGURED'; $('acousticRadarTag').className='tag neutral';
         $('soundRadarMode').textContent='NO HARDWARE INPUT'; $('soundRadarBearing').textContent='UNAVAILABLE';
-        $('soundRadarStrength').innerHTML='—'; $('soundRadarDirection').textContent='UNAVAILABLE'; $('soundRadarDistance').textContent='—';
+        $('soundRadarStrength').innerHTML='—'; $('soundRadarDirection').textContent='UNAVAILABLE'; $('soundRadarDistance').textContent='—'; $('soundRadarConfidence').textContent='—';
         $('acousticRadarNote').textContent='Hardware integration is not configured. No live sensor bearing is available.';
         return;
       }
@@ -891,14 +896,14 @@
       const mono=state.mode==='live'&&state.channelCount===1;
       radar.classList.toggle('running',state.micOn||state.mode==='simulation');
       $('soundRadarStrength').innerHTML=`${Math.round(strength)}<span class="stat-unit">%</span>`;
-      const latestEvent=state.acousticEvents[0]; $('soundRadarDistance').textContent=latestEvent?.distanceM!=null?`${latestEvent.distanceM.toFixed(1)} m`:'UNCALIBRATED';
+      const latestEvent=state.acousticEvents[0]; $('soundRadarDistance').textContent=latestEvent?.distanceM!=null?`${latestEvent.distanceM.toFixed(1)} m est.`:'UNCALIBRATED'; $('soundRadarConfidence').textContent=latestEvent?.score>0?Math.round(latestEvent.score*100)+'%' : 'PENDING';
       $('soundRadarMode').textContent=state.micOn?'CONTINUOUS SWEEP · LIVE AUDIO':state.mode==='simulation'?'SIMULATION MODE':'START MICROPHONE';
       $('soundRadarBearing').textContent=state.micEstimatedDirection?`${state.micEstimatedDirection.toUpperCase()} · CALIBRATED GUESTIMATE`:mono?'STEREO UNAVAILABLE':'BEARING UNCERTAIN';
       $('soundRadarDirection').textContent=state.micEstimatedDirection?state.micEstimatedDirection.toUpperCase():mono?'NO STEREO':'UNKNOWN';
       $('acousticRadarTag').textContent=state.micOn?(state.classifierReady?'AI CLASSIFIER READY':state.classifierLoading?'LOADING AI MODEL':'MONITORING'):state.mode==='simulation'?'SIMULATION':'WAITING FOR MIC';
       $('acousticRadarTag').className='tag '+(state.classifierReady?'simulated':'neutral');
       if(mono) $('acousticRadarNote').textContent='This browser exposed mono audio, so left/right bearing is unavailable. Pings can show calibrated same-source distance only; try a browser/input that exposes separate stereo channels for directional estimates.';
-      else $('acousticRadarNote').textContent='Pings use calibrated, same-source relative-level distance estimates and calibrated multi-channel bearing. Use the same reference sound/source and volume. Reflections, gain control and other sources can make estimates inaccurate.';
+      else $('acousticRadarNote').textContent='Distance and bearing are estimates, not confirmed source positions. Classification confidence is separate from direction confidence. Multi-point distance calibration can improve same-source estimates, but reflections, gain control, phone processing and other sources remain major uncertainty factors.';
       if(detected && !state.acousticEvents.length && state.mode==='simulation') $('soundRadarMode').textContent='SIMULATED SOUND ACTIVITY';
     }
     function estimateDirection(levels) {
@@ -958,6 +963,18 @@
       logEvent('Acoustic radar calibration reset','Saved direction profiles removed.');
     }
 
+    function handleDeviceMotion(event) {
+      const a=event.acceleration,g=event.accelerationIncludingGravity;if(!a&&!g)return;const v=a&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&Number.isFinite(a.z)?a:g;if(!v)return;
+      const mag=Math.sqrt((v.x||0)**2+(v.y||0)**2+(v.z||0)**2),dynamic=a?mag:Math.abs(mag-9.81);state.motionAvailable=true;state.motionLastAt=Date.now();state.motionLastMagnitude=dynamic;
+      $('motionSensorTag').textContent='MOTION READY';$('motionSensorTag').className='tag simulated';$('motionSensorStatus').textContent=`Motion readings available · relative movement ${dynamic.toFixed(1)} m/s². Strong jolts are contextual signals, not confirmed falls or collisions.`;
+      if(dynamic>22&&Date.now()-state.motionLastAlertAt>8000){state.motionLastAlertAt=Date.now();logEvent('Strong phone movement detected',`Motion magnitude change approximately ${dynamic.toFixed(1)} m/s² · context only, not a confirmed impact`,'warn','motion-jolt');if(state.walkingAlertEnabled){try{navigator.vibrate?.([90,60,90]);}catch(_){}}}
+    }
+    async function setMotionAwareness(enabled){
+      if(!enabled){window.removeEventListener('devicemotion',handleDeviceMotion,true);state.motionEnabled=false;state.motionAvailable=false;$('motionSensorTag').textContent='OFF';$('motionSensorTag').className='tag neutral';$('motionSensorStatus').textContent='Motion sensing is off.';return;}
+      if(!('DeviceMotionEvent' in window)){$('motionSensorStatus').textContent='This browser does not expose device motion. Microphone monitoring remains available.';$('motionAwarenessToggle').checked=false;return;}
+      try{const Motion=window.DeviceMotionEvent;if(typeof Motion.requestPermission==='function'){const p=await Motion.requestPermission();if(p!=='granted')throw new Error('Motion permission was not granted.');}window.addEventListener('devicemotion',handleDeviceMotion,true);state.motionEnabled=true;$('motionSensorTag').textContent='WAITING';$('motionSensorStatus').textContent='Permission granted. Move the phone gently to check for live sensor readings.';logEvent('Phone motion awareness enabled','Browser DeviceMotion readings enabled locally.');}
+      catch(error){$('motionAwarenessToggle').checked=false;$('motionSensorStatus').textContent=error?.message||'Motion permission could not be enabled.';toast(error?.message||'Motion permission could not be enabled.');}
+    }
     function normalizeHeadingDelta(current, baseline) {
       let delta=(current-baseline+540)%360-180;
       return delta;
@@ -1326,7 +1343,7 @@
         $('audioState').textContent='SOUND DETECTED'; updateStatus(); updateDirections();
         logEvent('Sound detected','Phone microphone · relative signal exceeded the sensitivity threshold','normal','mic-start');
         addAcousticEvent(relative,raw);
-        try { if(navigator.vibrate) navigator.vibrate([160,70,220]); } catch (_) {}
+        try { if(state.walkingAlertEnabled && navigator.vibrate) navigator.vibrate([100]); } catch (_) {}
         if(state.micEstimatedDirection && state.channelCount>1) logEvent(`Sound direction guestimate: ${state.micEstimatedDirection.toUpperCase()}`,`Calibrated ${state.channelCount}-channel audio pattern · approximate only`,'normal','mic-bearing');
       } else if (state.micDetected && relative < threshold*.68 && state.belowFrames>=14) {
         state.micDetected=false; state.micEstimatedDirection=null; state.directionConfidence=0; updateStatus(); updateDirections();
@@ -1480,7 +1497,10 @@
     document.querySelectorAll('[data-calibrate-dir]').forEach(btn=>btn.addEventListener('click',()=>startCalibration(btn.dataset.calibrateDir)));
     $('resetAcousticCalibrationBtn').addEventListener('click',resetCalibration);
     $('calibrateDistanceBtn').addEventListener('click',startDistanceCalibration);
+    document.querySelectorAll('[data-cal-distance]').forEach(btn=>btn.addEventListener('click',()=>{$('referenceDistanceInput').value=btn.dataset.calDistance;document.querySelectorAll('[data-cal-distance]').forEach(b=>b.classList.toggle('active',b===btn));}));
     $('resetDistanceCalibrationBtn').addEventListener('click',resetDistanceCalibration);
+    $('motionAwarenessToggle').addEventListener('change',e=>setMotionAwareness(e.target.checked));
+    $('walkingAlertToggle').addEventListener('change',e=>{state.walkingAlertEnabled=e.target.checked;});
     $('enableHeadingBtn').addEventListener('click',enableHeadingSensor);
     $('startPanSweepBtn').addEventListener('click',startMonoPanSweep);
     $('finishPanSweepBtn').addEventListener('click',finishMonoPanSweep);
