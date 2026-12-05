@@ -143,6 +143,21 @@
     .stat-value { font-size: 18px; font-weight: 800; margin-top: 5px; letter-spacing: -.03em; }
     .stat-unit { color: var(--muted); font-size: 10px; font-weight: 600; }
     .sound-radar-wrap { width: 100%; max-width: 340px; margin: 0 auto; position: relative; }
+    .radar-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+    .range-switch{display:flex;gap:5px;align-items:center}
+    .range-btn,.radar-fullscreen-btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c8d7e5;border-radius:9px;padding:8px 11px;font-size:10px;font-weight:900;letter-spacing:.04em}
+    .range-btn.active{color:var(--cyan);border-color:rgba(85,214,232,.55);background:rgba(85,214,232,.12)}
+    .radar-fullscreen-btn{color:var(--cyan)}
+    body.radar-fullscreen{overflow:hidden}
+    body.radar-fullscreen .topbar,body.radar-fullscreen .bottom-nav,body.radar-fullscreen #monitorScreen>.eyebrow,body.radar-fullscreen #monitorScreen>.page-heading,body.radar-fullscreen #soundAlertBanner,body.radar-fullscreen #statusBanner,body.radar-fullscreen #audioPanel,body.radar-fullscreen #directionPanel,body.radar-fullscreen #sensorPanel{display:none!important}
+    body.radar-fullscreen .app-shell{max-width:none;padding:0;min-height:100dvh}
+    body.radar-fullscreen #monitorScreen{position:fixed;inset:0;z-index:100;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px));overflow:auto}
+    body.radar-fullscreen #acousticRadarPanel{min-height:100%;margin:0;border:0;border-radius:0;padding:8px 0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
+    body.radar-fullscreen #acousticRadarPanel .panel-head{margin-bottom:10px}
+    body.radar-fullscreen #acousticRadarPanel .sound-radar-wrap{width:min(96vw,calc(100dvh - 150px),760px);max-width:760px;margin:auto}
+    body.radar-fullscreen #acousticRadarPanel .acoustic-history,body.radar-fullscreen #acousticRadarPanel .mono-pan-panel,body.radar-fullscreen #acousticRadarPanel .radar-note{display:none!important}
+    body.radar-fullscreen #acousticRadarPanel .radar-caption{font-size:11px;margin:8px 0}
+    body.radar-fullscreen #acousticRadarPanel .radar-stats{max-width:620px;width:100%;margin:8px auto 0}
     .sound-radar { display: block; width: 100%; height: auto; }
     .sound-radar .ring { fill: none; stroke: rgba(130,165,194,.20); stroke-width: 1; }
     .sound-radar .axis { stroke: rgba(130,165,194,.13); stroke-width: 1; stroke-dasharray: 3 5; }
@@ -333,7 +348,8 @@
         
 
         <section class="panel" id="acousticRadarPanel">
-          <div class="panel-head"><div><div class="panel-title">ACOUSTIC RADAR</div><div class="panel-kicker">Stereo bearing guestimate · calibrated 0–10 m range</div></div><span class="tag neutral" id="acousticRadarTag">WAITING FOR MIC</span></div>
+          <div class="panel-head"><div><div class="panel-title">ACOUSTIC RADAR</div><div class="panel-kicker">Stereo bearing guestimate · calibrated relative range</div></div><span class="tag neutral" id="acousticRadarTag">WAITING FOR MIC</span></div>
+          <div class="radar-tools"><div class="range-switch" role="group" aria-label="Radar view range"><button class="range-btn active" data-view-range="10" aria-pressed="true">×1</button><button class="range-btn" data-view-range="5" aria-pressed="false">×3</button><button class="range-btn" data-view-range="2" aria-pressed="false">×5</button></div><span class="tag neutral" id="radarRangeLabel">10 M VIEW</span><button class="radar-fullscreen-btn" id="radarFullscreenBtn" type="button">⛶ FULLSCREEN</button></div>
           <div class="sound-radar-wrap">
             <svg class="sound-radar" id="soundRadar" viewBox="0 0 320 320" role="img" aria-label="Approximate acoustic radar. Pings show estimated bearing and calibrated relative distance, not guaranteed physical source positions.">
               <circle class="ring" cx="160" cy="160" r="24"/><circle class="ring" cx="160" cy="160" r="48"/><circle class="ring" cx="160" cy="160" r="72"/><circle class="ring" cx="160" cy="160" r="96"/><circle class="ring" cx="160" cy="160" r="120"/>
@@ -466,10 +482,10 @@
           <button class="btn ghost" id="resetAcousticCalibrationBtn" style="width:100%;margin-top:9px">RESET DIRECTION CALIBRATION</button>
           <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
           <div class="panel-head"><div><div class="panel-title">REFERENCE SOUND · DISTANCE CALIBRATION</div><div class="panel-kicker">Set a known distance, then record a steady reference sound</div></div><span class="tag neutral" id="distanceCalibrationTag">NOT CALIBRATED</span></div>
-          <div class="setting-description">Place the same speaker/source at a measured distance and keep its volume fixed. Enter that distance, tap calibrate, then play a steady reference sound for 3 seconds. Later distance estimates assume similar source loudness and sound type. Different sources cannot be reliably ranged from loudness alone.</div>
+          <div class="setting-description"><strong>Calibration guide</strong><br>1. Start the microphone and keep the phone in the same position and orientation.<br>2. Use one speaker playing a steady test tone or repeated sound at a fixed volume. Do not change the speaker volume between measurements.<br>3. Measure the speaker distance from the phone microphone, enter it below, then capture for 3 seconds in a quiet room.<br>4. For a better profile, repeat at 1 m, 3 m, 5 m and 10 m, recording each measured level. Keep the same speaker, sound and playback volume.<br>5. Recalibrate if the phone, case, microphone orientation, browser or environment changes.<br><br><strong>Important:</strong> The app reads digital microphone RMS, not calibrated dB SPL. The thresholds shown are relative signal estimates for this phone/session and same sound source—not universal sound-pressure thresholds. Echoes, wind, traffic, AGC and phone processing can change the readings.</div>
           <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Known reference distance</div><div class="setting-description">Use a measured distance from 0.5 to 10 metres.</div></div><div class="setting-value"><input id="referenceDistanceInput" type="number" min="0.5" max="10" step="0.1" value="2" style="width:76px;background:#101722;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;text-align:right"> m</div></div></div>
           <button class="btn primary" id="calibrateDistanceBtn" style="width:100%;margin-top:9px">CALIBRATE REFERENCE SOUND</button>
-          <div class="calibration-status" id="distanceCalibrationStatus">Distance is unavailable until a reference sound is calibrated. Use the same sound source and volume for best results.</div>
+          <div class="calibration-status" id="distanceCalibrationStatus">Distance is unavailable until a reference sound is calibrated. Use the same sound source and volume for best results.</div><div class="calibration-status" id="distanceThresholdGuide" style="margin-top:8px">After calibration, estimated relative RMS thresholds for 1 m, 3 m, 5 m and 10 m will appear here. These are same-source estimates, not dB SPL.</div>
           <button class="btn ghost" id="resetDistanceCalibrationBtn" style="width:100%;margin-top:9px">RESET DISTANCE CALIBRATION</button>
         </div>
         <div class="panel hidden" id="monoPanSettings">
@@ -546,7 +562,7 @@
       panEstimateValid:false, panEstimateAngle:0, panEstimateDirection:null, panEstimateConfidence:0,
       lastPanUiAt:0,
       acousticEvents:[], lastAcousticEventId:null, classifier:null, classifierReady:false, classifierLoading:false, classifierStatus:'idle', classifierNode:null, classifierSource:null, classifierWorkletUrl:null, sweepTimer:null,
-      distanceCalibration:null, distanceCalibrationCapture:null, distanceCalibrationTimer:null, currentRawRms:0,
+      distanceCalibration:null, distanceCalibrationCapture:null, distanceCalibrationTimer:null, currentRawRms:0, viewRange:10,
       lastDistanceAt: Date.now()
     };
     const STORAGE_KEY = 'silentalert.activity.v1';
@@ -741,6 +757,8 @@
       if($('distanceCalibrationStatus') && !state.distanceCalibrationCapture) $('distanceCalibrationStatus').textContent=cal?`Reference saved at ${Number(cal.referenceDistance).toFixed(1)} m. Keep the same source, sound and playback volume for subsequent estimates.`:'Distance is unavailable until a reference sound is calibrated. Use the same sound source and volume for best results.';
       if($('resetDistanceCalibrationBtn')) $('resetDistanceCalibrationBtn').disabled=!cal;
       if($('soundRadarDistance') && !state.acousticEvents.length) $('soundRadarDistance').textContent=cal?'READY':'UNCALIBRATED';
+      const guide=$('distanceThresholdGuide');
+      if(guide) guide.textContent=cal?['Estimated relative RMS guide (same source + fixed volume):',...[1,3,5,10].map(d=>`${d} m ≈ RMS ${(cal.referenceRms*cal.referenceDistance/d).toFixed(4)} · reference ${cal.referenceDistance.toFixed(1)} m = ${cal.referenceRms.toFixed(4)}`),'Not dB SPL; use as a repeatable reference only.'].join(' | '):'After calibration, estimated relative RMS thresholds for 1 m, 3 m, 5 m and 10 m will appear here. These are same-source estimates, not dB SPL.';
     }
     function finishDistanceCalibration() {
       const capture=state.distanceCalibrationCapture; if(!capture) return;
@@ -811,7 +829,8 @@
         const bearingMap={front:0,right:90,back:180,left:270};
         const bearing=event.direction && bearingMap[event.direction]!==undefined?bearingMap[event.direction]:0;
         const rad=(bearing-90)*Math.PI/180;
-        const radius=event.distanceM==null?120:Math.max(6,Math.min(120,(event.distanceM/10)*120));
+        if(event.distanceM!=null && event.distanceM>state.viewRange) return;
+        const radius=event.distanceM==null?120:Math.max(6,Math.min(120,(event.distanceM/state.viewRange)*120));
         const x=160+radius*Math.cos(rad),y=160+radius*Math.sin(rad);
         const category=event.category||'unknown';
         const descriptor=soundDescriptor(event.label,category);
@@ -830,6 +849,20 @@
         const markerText=document.createElementNS('http://www.w3.org/2000/svg','text');
         markerText.setAttribute('x',x.toFixed(1)); markerText.setAttribute('y',y.toFixed(1)); markerText.setAttribute('class','radar-blip-label'); markerText.setAttribute('font-size',category==='alarm'?'21':'19'); markerText.setAttribute('font-family','Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif'); markerText.textContent=glyph; markerText.setAttribute('opacity',opacity.toFixed(2)); group.appendChild(markerText);
       });
+    }
+    function updateRadarViewRange() {
+      const range=state.viewRange;
+      $('radarRangeLabel').textContent=range.toFixed(0)+' M VIEW';
+      document.querySelectorAll('[data-view-range]').forEach(btn=>{const active=Number(btn.dataset.viewRange)===range;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});
+      const labels=$('soundRadar')?.querySelectorAll('.range-label text')||[];
+      labels.forEach((label,i)=>{label.textContent=(range*(i+1)/5).toFixed(range<3?1:0)+' m';label.setAttribute('y',String(160-24*(i+1)-3));});
+      renderAcousticBlips();
+    }
+    function toggleRadarFullscreen(force) {
+      const enabled=typeof force==='boolean'?force:!document.body.classList.contains('radar-fullscreen');
+      document.body.classList.toggle('radar-fullscreen',enabled);
+      $('radarFullscreenBtn').textContent=enabled?'↙ EXIT FULLSCREEN':'⛶ FULLSCREEN';
+      if(enabled) setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
     }
     function updateAcousticRadar() {
       if (!$('soundRadar')) return;
@@ -1429,6 +1462,9 @@
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
+    document.querySelectorAll('[data-view-range]').forEach(btn=>btn.addEventListener('click',()=>{state.viewRange=Number(btn.dataset.viewRange);updateRadarViewRange();}));
+    $('radarFullscreenBtn').addEventListener('click',()=>toggleRadarFullscreen());
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('radar-fullscreen'))toggleRadarFullscreen(false);});
     $('startMicBtn').addEventListener('click',startMicrophone); $('stopMicBtn').addEventListener('click',()=>stopMicrophone());
     document.querySelectorAll('[data-calibrate-dir]').forEach(btn=>btn.addEventListener('click',()=>startCalibration(btn.dataset.calibrateDir)));
     $('resetAcousticCalibrationBtn').addEventListener('click',resetCalibration);
@@ -1459,7 +1495,7 @@
     loadEvents();
     renderAcousticEvents(); renderAcousticBlips(); updateClassifierStatus('idle','On-device sound classifier loads when microphone monitoring starts.'); updateDistanceCalibrationUI();
     logEvent('Application initialized','SilentAlert mobile demonstration ready. Sensor hardware is not connected.');
-    updateRadar(); updateDirections(); updateStatus(); updateAcousticRadar(); updateCalibrationUI(); updatePanUI(); updatePanControls();
+    updateRadar(); updateDirections(); updateStatus(); updateAcousticRadar(); updateCalibrationUI(); updatePanUI(); updatePanControls(); updateRadarViewRange();
     if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
   })();
   </script>
