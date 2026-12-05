@@ -659,7 +659,7 @@
       const value=String(label||'').toLowerCase();
       if(/alarm|siren|smoke detector|fire alarm|car alarm|reversing beep/.test(value)) return 'alarm';
       if(/speech|conversation|narration|monologue|shout|yell|whisper|babbling|child speech|screaming|laughter|laugh|crowd|people talking|children playing|cough|sneeze|snoring|breathing|sigh|human sounds/.test(value)) return 'speech';
-      if(/vehicle|car\\b|truck|motorcycle|motorbike|bus\\b|engine|traffic|roadway|train|rail transport|aircraft|helicopter|vehicle horn|car passing/.test(value)) return 'vehicle';
+      if(/vehicle|car\b|truck|motorcycle|motorbike|bus\b|engine|traffic|roadway|train|rail transport|aircraft|helicopter|vehicle horn|car passing/.test(value)) return 'vehicle';
       if(/dog|bark|barking|cat|meow|bird|chirp|animal|horse|cow/.test(value)) return 'animal';
       if(/footstep|walking|running|shoe/.test(value)) return 'footsteps';
       if(/doorbell|bell|chime|telephone ring|ringtone/.test(value)) return 'bell';
