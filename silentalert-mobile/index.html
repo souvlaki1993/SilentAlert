@@ -169,7 +169,7 @@
     .sound-radar .range-label { font-size: 10px; font-weight: 850; fill: #d3e2ef; paint-order: stroke; stroke: #0b121c; stroke-width: 3px; stroke-linejoin: round; }
     .sound-radar .radar-sweep-fill { fill: rgba(85,214,232,.10); stroke: rgba(85,214,232,.10); stroke-width: 1; }
     .sound-radar .radar-sweep-line { stroke: rgba(112,232,245,.9); stroke-width: 1.7; filter: drop-shadow(0 0 5px rgba(85,214,232,.55)); }
-    .sound-radar .sweep-group { opacity: .12; transform-box: view-box; transform-origin: 260px 260px; }
+    .sound-radar .sweep-group { opacity: .12; transform-box: view-box; transform-origin: 50% 50%; }
     .sound-radar.running .sweep-group { opacity: 1; animation: acousticSweep 4.8s linear infinite; }
     @keyframes acousticSweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .radar-blip { stroke: rgba(255,255,255,.82); stroke-width: 1; filter: drop-shadow(0 0 3px currentColor); }
@@ -349,12 +349,12 @@
 
         <section class="panel" id="acousticRadarPanel">
           <div class="panel-head"><div><div class="panel-title">ACOUSTIC RADAR</div><div class="panel-kicker">Stereo bearing guestimate · calibrated relative range</div></div><span class="tag neutral" id="acousticRadarTag">WAITING FOR MIC</span></div>
-          <div class="radar-tools"><div class="range-switch" role="group" aria-label="Radar view range"><button class="range-btn" data-view-range="1" aria-pressed="false">1 m</button><button class="range-btn" data-view-range="3" aria-pressed="false">3 m</button><button class="range-btn" data-view-range="5" aria-pressed="false">5 m</button><button class="range-btn active" data-view-range="10" aria-pressed="true">10 m</button></div><span class="tag neutral" id="radarRangeLabel">10 M VIEW</span><button class="radar-fullscreen-btn" id="radarFullscreenBtn" type="button">⛶ FULLSCREEN</button></div>
+          <div class="radar-tools"><div class="range-switch" role="group" aria-label="Radar view range"><button class="range-btn" data-view-range="1" aria-pressed="false">1 m</button><button class="range-btn" data-view-range="3" aria-pressed="false">3 m</button><button class="range-btn" data-view-range="5" aria-pressed="false">5 m</button><button class="range-btn active" data-view-range="10" aria-pressed="true">10 m</button></div><span class="tag neutral" id="radarRangeLabel">10 M VIEW</span><button class="range-btn" id="enableNorthCompassBtn" type="button">ENABLE COMPASS</button><span class="tag neutral" id="compassStatus">NORTH NOT LOCKED</span><button class="radar-fullscreen-btn" id="radarFullscreenBtn" type="button">⛶ FULLSCREEN</button></div>
           <div class="sound-radar-wrap">
             <svg class="sound-radar" id="soundRadar" viewBox="0 0 520 520" role="img" aria-label="Approximate acoustic radar. Pings show estimated bearing and calibrated relative distance, not guaranteed physical source positions.">
               <circle class="ring" cx="260" cy="260" r="30"/><circle class="ring" cx="260" cy="260" r="60"/><circle class="ring" cx="260" cy="260" r="90"/><circle class="ring" cx="260" cy="260" r="120"/><circle class="ring" cx="260" cy="260" r="150"/><circle class="ring" cx="260" cy="260" r="180"/><circle class="ring" cx="260" cy="260" r="210"/><circle class="ring" cx="260" cy="260" r="240"/>
               <path class="axis" d="M260 20 V500 M20 260 H500 M90 90 L430 430 M430 90 L90 430"/>
-              <text class="radar-label" x="260" y="14" text-anchor="middle">FRONT</text><text class="radar-label" x="260" y="506" text-anchor="middle">BACK</text>
+              <text class="radar-label" x="260" y="14" text-anchor="middle">N</text><text class="radar-label" x="506" y="264" text-anchor="middle">E</text><text class="radar-label" x="260" y="506" text-anchor="middle">S</text><text class="radar-label" x="14" y="264" text-anchor="middle">W</text>
               <g class="range-label" id="acousticRangeLabels"></g>
               <g class="sweep-group" id="soundRadarSweep"><path class="radar-sweep-fill" d="M260 260 L260 20 A240 240 0 0 1 468 138 Z"/><line class="radar-sweep-line" x1="260" y1="260" x2="260" y2="20"/></g>
               <g id="soundRadarBlips" aria-hidden="true"></g>
@@ -362,7 +362,7 @@
             </svg>
           </div>
           <div class="radar-legend" aria-label="Sound icon examples"><span class="radar-legend-item">🚗 CAR</span><span class="radar-legend-item">🏍️ MOTORCYCLE</span><span class="radar-legend-item">🗣️ PEOPLE</span><span class="radar-legend-item">🚨 SIREN</span><span class="radar-legend-item">🐕 ANIMAL</span><span class="radar-legend-item">🔔 BELL</span></div>
-          <div class="radar-caption"><span id="soundRadarMode">WAITING FOR AUDIO</span><span id="soundRadarBearing">0–10 M RANGE · BEARING UNCERTAIN</span></div>
+          <div class="calibration-status" id="northReferenceNote" style="margin:0 0 7px">Enable the compass to orient sound estimates. Without a heading, positions remain phone-relative.</div><div class="radar-caption"><span id="soundRadarMode">WAITING FOR AUDIO</span><span id="soundRadarBearing">0–10 M RANGE · BEARING UNCERTAIN</span></div>
           <div class="radar-stats">
             <div class="stat-cell"><div class="stat-label">RELATIVE SIGNAL</div><div class="stat-value" id="soundRadarStrength">0<span class="stat-unit">%</span></div></div>
             <div class="stat-cell"><div class="stat-label">BEARING</div><div class="stat-value" id="soundRadarDirection" style="font-size:13px">UNKNOWN</div></div>
@@ -560,6 +560,7 @@
       trackSettings: null, micEstimatedDirection: null, bearingDegrees: null, directionConfidence: 0,
       calibrationProfiles: {}, calibrationCapture: null, calibrationTimer: null,
       headingEnabled:false, headingAvailable:false, currentHeading:null, headingTimestamp:0,
+      compassEnabled:false, compassAvailable:false, compassHeading:null, compassDeclination:null, compassReference:"unavailable", compassSource:"", compassTimestamp:0,
       panScanActive:false, panScanBaseline:null, panScanBins:[], panLiveAngle:0,
       panEstimateValid:false, panEstimateAngle:0, panEstimateDirection:null, panEstimateConfidence:0,
       lastPanUiAt:0,
@@ -834,7 +835,8 @@
       active.forEach((event,index)=>{
         const age=Math.max(0,now-(event.lastActiveAt||event.timestamp)); const opacity=Math.max(.08,1-age/ACOUSTIC_MARKER_TTL);
         const bearingMap={front:0,right:90,back:180,left:270};
-        const bearing=event.direction && bearingMap[event.direction]!==undefined?bearingMap[event.direction]:0;
+        const relativeBearing=event.direction && bearingMap[event.direction]!==undefined?bearingMap[event.direction]:0;
+        const bearing=state.compassAvailable&&Number.isFinite(state.compassHeading)?(state.compassHeading+relativeBearing+360)%360:relativeBearing;
         const rad=(bearing-90)*Math.PI/180;
         if(event.distanceM!=null && event.distanceM>state.viewRange) return;
         const radius=event.distanceM==null?240:Math.max(4,Math.min(240,(event.distanceM/state.viewRange)*240));
@@ -882,6 +884,22 @@
       $('radarFullscreenBtn').textContent=enabled?'↙ EXIT FULLSCREEN':'⛶ FULLSCREEN';
       if(enabled) setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
     }
+    function updateCompassUI(){
+      const button=$('enableNorthCompassBtn'),status=$('compassStatus');
+      if(button){button.textContent=state.compassEnabled?'COMPASS ON':'ENABLE COMPASS';button.disabled=state.compassEnabled&&state.compassAvailable;}
+      if(status){
+        if(state.compassAvailable){
+          const ref=state.compassReference==='true'?'TRUE NORTH':state.compassReference==='magnetic'?'MAGNETIC NORTH':'NORTH REFERENCE';
+          status.textContent=ref+' · '+Math.round(state.compassHeading)+'°';status.className='tag '+(state.compassReference==='true'?'simulated':'neutral');
+        }else{status.textContent=state.compassEnabled?'WAITING FOR COMPASS':'NORTH NOT LOCKED';status.className='tag neutral';}
+      }
+      const n=$('northReferenceNote');
+      if(n){
+        if(state.compassReference==='true') n.textContent='True-north reference active. Compass bearing is corrected or supplied as true heading.';
+        else if(state.compassReference==='magnetic') n.textContent='Magnetic-north reference only. True-north correction is unavailable; sound positions are not geographically true-north aligned.';
+        else n.textContent='Enable the compass to orient sound estimates. Without a heading, positions remain phone-relative.';
+      }
+    }
     function updateAcousticRadar() {
       if (!$('soundRadar')) return;
       const radar=$('soundRadar');
@@ -897,6 +915,7 @@
       const strength=state.mode==='live'?state.micLevel:(state.direction?state.directionIntensity:state.micLevel);
       const mono=state.mode==='live'&&state.channelCount===1;
       radar.classList.toggle('running',state.micOn||state.mode==='simulation');
+      updateCompassUI();
       $('soundRadarStrength').innerHTML=`${Math.round(strength)}<span class="stat-unit">%</span>`;
       const latestEvent=state.acousticEvents[0]; $('soundRadarDistance').textContent=latestEvent?.distanceM!=null?`${latestEvent.distanceM.toFixed(1)} m est.`:'UNCALIBRATED'; $('soundRadarConfidence').textContent=latestEvent?.score>0?Math.round(latestEvent.score*100)+'%' : 'PENDING';
       $('soundRadarMode').textContent=state.micOn?'CONTINUOUS SWEEP · LIVE AUDIO':state.mode==='simulation'?'SIMULATION MODE':'START MICROPHONE';
@@ -1000,6 +1019,62 @@
       if(!Number.isFinite(heading)) return;
       state.currentHeading=heading; state.headingAvailable=true; state.headingTimestamp=Date.now();
       updatePanControls();
+    }
+    function handleCompassOrientation(event){
+      let heading=null,reference='magnetic',source='deviceorientation';
+      if(Number.isFinite(event.webkitCompassHeading)){heading=event.webkitCompassHeading;reference='true';source='webkitCompassHeading';}
+      else if(Number.isFinite(event.alpha)){
+        heading=(360-event.alpha+360)%360;
+        reference='magnetic';
+        if(event.absolute===true) source='deviceorientationabsolute';
+      }
+      if(!Number.isFinite(heading)) return;
+      if(reference!=='true'&&Number.isFinite(state.compassDeclination)){
+        heading=(heading+state.compassDeclination+360)%360;reference='true';source+=' + WMM declination';
+      }
+      state.compassHeading=(heading+360)%360;state.compassReference=reference;state.compassSource=source;state.compassAvailable=true;state.compassTimestamp=Date.now();
+      state.currentHeading=state.compassHeading;state.headingAvailable=true;state.headingTimestamp=Date.now();
+      renderAcousticBlips();updateCompassUI();updatePanControls();
+    }
+    async function requestCompassDeclination(){
+      if(!navigator.geolocation) return false;
+      return new Promise(resolve=>navigator.geolocation.getCurrentPosition(async position=>{
+        try{
+          const lat=position.coords.latitude,lon=position.coords.longitude;
+          const url='https://www.ngdc.noaa.gov/geomag-web/calculators/calculateDeclination?lat1='+encodeURIComponent(lat)+'&lon1='+encodeURIComponent(lon)+'&resultFormat=csv';
+          const response=await fetch(url,{mode:'cors',cache:'no-store'});
+          if(!response.ok) throw new Error('Declination service returned '+response.status);
+          const csv=await response.text();
+          const row=csv.split(/\\r?\\n/).filter(line=>line.trim()&&!line.trim().startsWith('#')).pop();
+          const fields=row?row.split(',').map(value=>value.trim()):[];
+          const declination=Number(fields[4]);
+          if(!Number.isFinite(declination)) throw new Error('Declination value was not found in the response.');
+          state.compassDeclination=declination;
+          if(Number.isFinite(state.currentHeading)&&state.compassReference!=='true'){
+            state.compassHeading=(state.currentHeading+declination+360)%360;state.compassReference='true';state.compassSource='device compass + WMM declination';
+          }
+          logEvent('True-north correction loaded',`World Magnetic Model declination ${declination.toFixed(2)}° applied locally. Coordinates are not stored.`);
+          resolve(true);
+        }catch(error){logEvent('True-north correction unavailable',error?.message||'Declination lookup failed.','warn');resolve(false);}
+      },error=>{logEvent('Location not available for declination',error?.message||'Location permission was not granted.','warn');resolve(false);},{enableHighAccuracy:false,timeout:10000,maximumAge:86400000}));
+    }
+    async function enableNorthCompass(){
+      if(state.compassEnabled) return;
+      if(!('DeviceOrientationEvent' in window)){toast('This browser does not expose a compass sensor.');return;}
+      try{
+        const Orientation=window.DeviceOrientationEvent;
+        if(typeof Orientation.requestPermission==='function'){
+          const permission=await Orientation.requestPermission();if(permission!=='granted') throw new Error('Compass permission was not granted.');
+        }
+        state.compassEnabled=true;
+        window.addEventListener('deviceorientation',handleCompassOrientation,true);
+        window.addEventListener('deviceorientationabsolute',handleCompassOrientation,true);
+        updateCompassUI();
+        const corrected=await requestCompassDeclination();
+        if(!corrected) logEvent('Compass enabled without declination','The radar will use the available magnetic or device heading and will not claim true-north alignment.','warn');
+        updateCompassUI();renderAcousticBlips();
+        toast(state.compassReference==='true'?'True-north compass active.':'Compass active; true-north correction unavailable.');
+      }catch(error){state.compassEnabled=false;updateCompassUI();toast(error?.message||'Could not enable compass.');}
     }
     async function enableHeadingSensor() {
       if(state.headingEnabled) return;
@@ -1504,6 +1579,7 @@
     $('motionAwarenessToggle').addEventListener('change',e=>setMotionAwareness(e.target.checked));
     $('walkingAlertToggle').addEventListener('change',e=>{state.walkingAlertEnabled=e.target.checked;});
     $('enableHeadingBtn').addEventListener('click',enableHeadingSensor);
+    $('enableNorthCompassBtn').addEventListener('click',enableNorthCompass);
     $('startPanSweepBtn').addEventListener('click',startMonoPanSweep);
     $('finishPanSweepBtn').addEventListener('click',finishMonoPanSweep);
     $('resetMonoPanBtn').addEventListener('click',resetMonoPanEstimate);
