@@ -1,53 +1,41 @@
-# SilentAlert mobile prototype — Acoustic Radar
+# SilentAlert — Mono Mic Pan Estimate
 
-A mobile-first browser-based research demonstration. This update adds an **experimental acoustic radar** that analyzes the audio channels actually delivered by the phone browser, while keeping the simulated VL53L0X obstacle radar separate.
+A mobile-first browser research demonstration. This build is tuned for phones whose browser exposes one microphone channel.
 
-## What this version includes
+## What's changed
 
-- Requests four audio channels as a preference, then analyzes the channel count actually exposed by the browser
-- Shows independent relative signal levels for the available audio channels
-- Provides four-side calibration for FRONT, RIGHT, BACK, and LEFT
-- Shows an experimental directional estimate only when the channel pattern is sufficiently distinct
-- Displays an undirected sound-activity pulse when only one channel is exposed
-- Stores calibration profiles and event metadata locally; it does not record or store raw microphone audio
-- Keeps the simulated forward-axis VL53L0X obstacle radar independent from the acoustic radar
-- Includes Monitor, Activity, and Settings screens, simulation controls, and a hardware integration placeholder
+- Requests a mono microphone stream where the browser permits it.
+- Treats the phone/microphone's current facing direction as the **FRONT reference**.
+- Shows a more prominent animated sound-alert banner when the relative microphone level crosses the configured threshold.
+- Attempts a vibration alert on devices/browsers that support the Vibration API.
+- Adds a **left / front / right pan meter**.
+- Adds a manual intensity scan: enable phone orientation, hold the phone in one position, begin a sweep, slowly turn the phone left through front to right while a steady sound is active, then finish the sweep. The side with the strongest relative signal becomes the pan estimate.
+- Keeps the simulated forward-axis VL53L0X obstacle radar separate.
+- Keeps live microphone processing local; no raw audio is recorded or uploaded.
 
-## Important limitations
+## Important interpretation limits
 
-- A phone may contain several physical microphones, but the operating system or browser may combine them into a mono or stereo stream. The app can analyze only the channels actually exposed to the browser; it cannot guarantee access to every physical microphone.
-- Four-direction calibration is experimental. Keep the phone fixed and capture several short claps or taps from FRONT, RIGHT, BACK, and LEFT. The estimate matches the current channel-level pattern against the saved calibration profiles; it is not reliable or safety-rated sound localization.
-- With one exposed channel, the app detects sound activity and shows an undirected pulse only. It does not invent a bearing.
-- With two or more channels, a bearing is shown only after calibration and when the current pattern is sufficiently distinct. Device processing and microphone placement may still make estimates unreliable.
-- The acoustic radar marker radius represents relative signal level, not measured source distance.
-- Phone microphone readings are relative signal levels, not calibrated dB SPL.
-- The VL53L0X reading remains simulated. A single VL53L0X is not a 360-degree radar and does not provide exact object coordinates or bearing.
-- This is a research demo, not a safety-rated product. It does not guarantee hazard detection or prevent accidents.
+A single mono microphone has no left/right stereo channel difference. While the phone is stationary, one intensity value cannot identify whether a sound came from the left or right. The app therefore does **not** invent a live stereo pan from mono audio.
 
-## Run locally
+The left/right estimate is only available after a deliberate phone-rotation sweep. It compares relative sound intensity at different phone headings and reports the strongest side. This can be affected by the phone's microphone pickup pattern, reflections, background noise, source movement, and how steadily the phone is rotated. Treat it as an experimental hint, not reliable localization or measured source distance.
 
-For a visual and simulation preview, serve this folder using a local static server. Microphone access generally requires HTTPS or localhost; opening the HTML file directly may not permit microphone use.
+The FRONT marker is a reference orientation, not proof that the source itself is in front. Phone microphone readings are relative signal levels, not calibrated dB SPL. The VL53L0X display remains simulated. This is a research demonstration, not a safety-rated system.
 
-## Publish on GitHub Pages
+## Publish / run
 
-1. In this repository, open **Settings → Pages**.
-2. Choose **Deploy from a branch**.
-3. Select branch **main** and folder **/(root)**, then save.
-4. Open the published HTTPS site on a smartphone.
-
-The repository root redirects to this application folder. The app entry page assembles its compressed, static application package locally in the browser; it does not contact a backend. The service worker caches the entry page and package segments after a successful online load, so the app shell can be reopened offline afterward.
-
-Microphone access still requires a supported secure browser context and an explicit tap on **START MICROPHONE**.
+Serve this folder on HTTPS (GitHub Pages works) and open it in a modern mobile browser. Microphone permission is requested only when the user taps **START MICROPHONE**. In Settings, enable phone orientation, then use **START LEFT–RIGHT SWEEP** and **FINISH** while the sound source is active. Some browsers require a user gesture to grant device-orientation permission, and support varies by browser/device.
 
 ## Test checklist
 
-1. Open the HTTPS URL on a phone in portrait orientation.
-2. Select **Live microphone + simulated sensors**.
-3. Tap **START MICROPHONE** and grant permission.
-4. Check the number of audio channels the browser exposes in Settings.
-5. If at least two channels are exposed, keep the phone stationary and calibrate FRONT, RIGHT, BACK, and LEFT using several short claps or taps from each side.
-6. Make sounds around the phone and observe the estimated bearing and individual channel bars.
-7. If only one channel is exposed, confirm the app shows sound activity without inventing a direction.
-8. Adjust the simulated VL53L0X distance and confirm the forward obstacle radar remains independent.
-9. Use Full Simulation to test the manually triggered four-direction demonstration.
-10. Confirm Hardware mode remains unconfigured.
+1. Open the HTTPS URL on a phone.
+2. Tap **START MICROPHONE** and grant microphone permission.
+3. Confirm the channel display reports `FRONT MIC · MONO` / 1 channel.
+4. Make a loud sound; confirm the prominent alert and relative meter respond.
+5. Open Settings and enable phone orientation.
+6. Keep the phone at one position and rotate it slowly left → front → right while a steady sound is active.
+7. Tap **FINISH** and check the left/front/right intensity estimate. Repeat several times; inconsistent results should be reported as inconclusive.
+8. Confirm the simulated obstacle radar remains independent.
+
+## Browser notes
+
+The browser's microphone track can expose fewer channels than the phone physically contains. Device orientation is requested separately; browsers that do not provide orientation readings cannot run the sweep. The app continues to detect sound intensity without orientation access.
