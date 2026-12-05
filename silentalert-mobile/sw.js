@@ -1,7 +1,5 @@
-const CACHE = 'silentalert-shell-mono-pan-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
-  './mono-pan-app.part01.b64','./mono-pan-app.part02.b64','./mono-pan-app.part03.b64',
-  './mono-pan-app.part04.b64','./mono-pan-app.part05.b64','./mono-pan-app.part06.b64','./mono-pan-app.part07.b64'];
+const CACHE = 'silentalert-shell-stereo-range-v2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
