@@ -1,41 +1,36 @@
-# SilentAlert — Mono Mic Pan Estimate
+# SilentAlert — Stereo Acoustic Radar with Calibrated Range Estimate
 
-A mobile-first browser research demonstration. This build is tuned for phones whose browser exposes one microphone channel.
+Mobile-first browser research demonstration for phones whose browser can expose separate audio channels.
 
-## What's changed
+## Acoustic Radar
 
-- Requests a mono microphone stream where the browser permits it.
-- Treats the phone/microphone's current facing direction as the **FRONT reference**.
-- Shows a more prominent animated sound-alert banner when the relative microphone level crosses the configured threshold.
-- Attempts a vibration alert on devices/browsers that support the Vibration API.
-- Adds a **left / front / right pan meter**.
-- Adds a manual intensity scan: enable phone orientation, hold the phone in one position, begin a sweep, slowly turn the phone left through front to right while a steady sound is active, then finish the sweep. The side with the strongest relative signal becomes the pan estimate.
-- Keeps the simulated forward-axis VL53L0X obstacle radar separate.
-- Keeps live microphone processing local; no raw audio is recorded or uploaded.
+- Requests stereo microphone audio (`channelCount: ideal 2`) and inspects the actual channel count exposed by the browser. It does not force mono.
+- Shows separate LEFT CH / RIGHT CH levels when two channels are available.
+- Uses per-device FRONT / RIGHT / BACK / LEFT reference-sound captures to estimate bearing from the multi-channel signal pattern. Direction is shown only after calibration and when the pattern has a useful match.
+- Adds reference-distance calibration: enter a measured source distance (0.5–10 m), play a steady reference sound from the same speaker/source for three seconds, then keep that source's volume and sound type comparable during later tests.
+- Estimates subsequent range from the relative RMS amplitude ratio and plots each detected sound as a ping on a 0–10 m radar scale.
+- Ping size represents relative sound intensity; pings fade after approximately eight seconds.
+- Uses on-device YAMNet audio classification for broad sound groups (speech, impact, vehicle, alarm/siren, or unknown) where the model and runtime can load.
+- Keeps a temporary event history for the current monitoring session.
+- Keeps the forward VL53L0X obstacle visualization separate; it remains simulated.
 
-## Important interpretation limits
+## Calibration workflow
 
-A single mono microphone has no left/right stereo channel difference. While the phone is stationary, one intensity value cannot identify whether a sound came from the left or right. The app therefore does **not** invent a live stereo pan from mono audio.
+1. Open the HTTPS app on the phone and start microphone monitoring.
+2. Confirm the browser reports at least two audio channels. If it reports one channel, the browser/OS is providing mono and live left/right channel comparison is unavailable.
+3. Keep the phone fixed. Use the same steady reference sound and same speaker volume from FRONT, RIGHT, BACK and LEFT; capture each direction in Settings.
+4. For distance, place that same source at a measured distance between 0.5 m and 10 m. Enter the distance and tap **CALIBRATE REFERENCE SOUND**, then play the reference sound steadily for three seconds.
+5. Keep the source's volume and sound type the same when testing. Review the approximate pings and compare them with known distances.
 
-The left/right estimate is only available after a deliberate phone-rotation sweep. It compares relative sound intensity at different phone headings and reports the strongest side. This can be affected by the phone's microphone pickup pattern, reflections, background noise, source movement, and how steadily the phone is rotated. Treat it as an experimental hint, not reliable localization or measured source distance.
+## Important limitations
 
-The FRONT marker is a reference orientation, not proof that the source itself is in front. Phone microphone readings are relative signal levels, not calibrated dB SPL. The VL53L0X display remains simulated. This is a research demonstration, not a safety-rated system.
+- The browser/OS may expose only one channel even when the phone has multiple physical microphones. The app requests stereo but cannot force hardware channels to be provided. With one channel, left/right localization is unavailable; no synthetic stereo is invented.
+- Two browser channels are not automatically a calibrated microphone array. Per-phone direction calibration is required, and reflections, device orientation, microphone processing, source movement and channel mapping can affect bearing.
+- Distance estimation uses a simplified free-field pressure-amplitude model: estimated range = reference range × (reference RMS / current RMS). It is meaningful only when the same source, sound character, playback level, microphone gain and environment remain comparable. It cannot infer the distance of arbitrary unknown sounds from loudness alone.
+- The 0–10 m radar scale is a capped estimate, not a range sensor. Reflections, AGC, noise suppression, source directivity and background noise can cause large errors.
+- YAMNet labels are probabilistic and may be wrong or unknown. Raw microphone audio is processed locally and is not recorded or uploaded by the app.
+- The VL53L0X obstacle display remains simulated. This is a research prototype, not a safety-rated system.
 
 ## Publish / run
 
-Serve this folder on HTTPS (GitHub Pages works) and open it in a modern mobile browser. Microphone permission is requested only when the user taps **START MICROPHONE**. In Settings, enable phone orientation, then use **START LEFT–RIGHT SWEEP** and **FINISH** while the sound source is active. Some browsers require a user gesture to grant device-orientation permission, and support varies by browser/device.
-
-## Test checklist
-
-1. Open the HTTPS URL on a phone.
-2. Tap **START MICROPHONE** and grant microphone permission.
-3. Confirm the channel display reports `FRONT MIC · MONO` / 1 channel.
-4. Make a loud sound; confirm the prominent alert and relative meter respond.
-5. Open Settings and enable phone orientation.
-6. Keep the phone at one position and rotate it slowly left → front → right while a steady sound is active.
-7. Tap **FINISH** and check the left/front/right intensity estimate. Repeat several times; inconsistent results should be reported as inconclusive.
-8. Confirm the simulated obstacle radar remains independent.
-
-## Browser notes
-
-The browser's microphone track can expose fewer channels than the phone physically contains. Device orientation is requested separately; browsers that do not provide orientation readings cannot run the sweep. The app continues to detect sound intensity without orientation access.
+Serve this folder over HTTPS (GitHub Pages works) and open it in a modern mobile browser. Microphone permission is requested only after tapping **START MICROPHONE**. Model/runtime download requires an internet connection the first time; later availability depends on browser caching. Keep the page open while testing.
