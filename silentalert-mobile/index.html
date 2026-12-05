@@ -4,55 +4,1360 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090d14">
-  <meta name="description" content="SilentAlert mono microphone intensity scan and simulated obstacle monitor.">
+  <meta name="description" content="SilentAlert mobile-first assistive monitoring demonstration with live multi-channel microphone analysis and simulated sensors.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>SilentAlert — Mono Pan Monitor</title>
+  <title>SilentAlert — Assistive Monitor</title>
   <style>
-    :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#090d14;color:#edf4fb}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
-    main{width:min(100%,420px);text-align:center;padding:30px 24px;border:1px solid #263746;border-radius:24px;background:#101722}
-    .mark{width:54px;height:54px;margin:0 auto 18px;border-radius:18px;display:grid;place-items:center;background:#12313a;color:#55d6e8;font-size:26px}
-    h1{font-size:18px;letter-spacing:.16em;margin:0 0 10px}p{color:#93a8ba;font-size:13px;line-height:1.6}
-    .pulse{width:7px;height:7px;display:inline-block;border-radius:50%;background:#55d6e8;box-shadow:0 0 0 6px #55d6e822;margin-right:8px}
+    :root {
+      color-scheme: dark;
+      --bg: #090d14;
+      --surface: #101722;
+      --surface-2: #151f2c;
+      --surface-3: #1b2938;
+      --line: rgba(159, 184, 211, .13);
+      --text: #edf4fb;
+      --muted: #8495a8;
+      --muted-2: #607286;
+      --cyan: #55d6e8;
+      --cyan-dim: rgba(85, 214, 232, .13);
+      --green: #66e0a3;
+      --amber: #ffbf69;
+      --red: #ff6e7a;
+      --blue: #7b9cff;
+      --radius: 22px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); min-height: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--text); background: radial-gradient(ellipse at 50% -12%, rgba(52, 108, 139, .18), transparent 48%), var(--bg); }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .app-shell { width: 100%; max-width: 560px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 0 16px calc(92px + var(--safe-bottom)); }
+    .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(14px + env(safe-area-inset-top, 0px)) 0 13px; background: linear-gradient(180deg, rgba(9,13,20,.98), rgba(9,13,20,.88)); backdrop-filter: blur(14px); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(145deg, rgba(85,214,232,.22), rgba(85,214,232,.05)); border: 1px solid rgba(85,214,232,.26); color: var(--cyan); flex: 0 0 auto; }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: .13em; line-height: 1.1; }
+    .brand-sub { color: var(--muted); font-size: 9px; letter-spacing: .14em; margin-top: 4px; text-transform: uppercase; }
+    .mode-chip { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: rgba(255,255,255,.035); border-radius: 999px; padding: 8px 10px; color: #c6d4e3; font-size: 10px; font-weight: 750; letter-spacing: .06em; white-space: nowrap; }
+    .mode-chip .dot, .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted-2); box-shadow: 0 0 0 3px rgba(132,149,168,.10); }
+    .mode-chip.live .dot { background: var(--green); box-shadow: 0 0 0 3px rgba(102,224,163,.12); }
+    .mode-chip.sim .dot { background: var(--amber); box-shadow: 0 0 0 3px rgba(255,191,105,.12); }
+    .mode-chip.hardware .dot { background: var(--red); box-shadow: 0 0 0 3px rgba(255,110,122,.12); }
+    .screen { display: none; animation: appear .22s ease both; }
+    .screen.active { display: block; }
+    @keyframes appear { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .eyebrow { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .page-heading { margin: 8px 0 15px; font-size: 25px; line-height: 1.12; letter-spacing: -.045em; font-weight: 760; }
+    .status-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 16px; margin-bottom: 13px; border: 1px solid rgba(85,214,232,.19); border-radius: 18px; background: linear-gradient(115deg, rgba(85,214,232,.10), rgba(16,23,34,.84) 62%); }
+    .status-copy { min-width: 0; }
+    .status-label { font-size: 9px; color: var(--muted); font-weight: 800; letter-spacing: .16em; }
+    .status-value { font-size: 17px; font-weight: 850; letter-spacing: .055em; margin-top: 4px; }
+    .status-desc { color: var(--muted); font-size: 11px; margin-top: 4px; line-height: 1.4; }
+    .status-icon { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 13px; background: rgba(85,214,232,.12); color: var(--cyan); }
+    .status-icon svg { width: 19px; height: 19px; }
+    .status-banner.detected { border-color: rgba(255,191,105,.32); background: linear-gradient(115deg, rgba(255,191,105,.12), rgba(16,23,34,.88) 62%); }
+    .status-banner.detected .status-icon { color: var(--amber); background: rgba(255,191,105,.14); }
+    .status-banner.hardware-state { border-color: rgba(255,110,122,.22); }
+    .status-banner.detected { border-color: rgba(255,110,122,.72); background: linear-gradient(115deg, rgba(255,64,78,.25), rgba(47,18,28,.92) 65%); box-shadow: 0 0 0 1px rgba(255,80,95,.16), 0 0 28px rgba(255,55,75,.16); animation: statusFlash 1.15s ease-in-out infinite; }
+    .status-banner.detected .status-value { color: #ff8790; font-size: 20px; }
+    .status-banner.detected .status-icon { color: #fff; background: rgba(255,80,95,.25); }
+    @keyframes statusFlash { 0%,100% { box-shadow: 0 0 0 1px rgba(255,80,95,.12), 0 0 14px rgba(255,55,75,.10); } 50% { box-shadow: 0 0 0 2px rgba(255,80,95,.35), 0 0 32px rgba(255,55,75,.28); } }
+    .sound-alert { display:flex; align-items:center; gap:12px; padding:15px; margin:0 0 13px; border-radius:18px; border:1px solid rgba(255,90,105,.7); background:linear-gradient(120deg,rgba(110,20,35,.94),rgba(48,17,29,.96)); box-shadow:0 0 30px rgba(255,55,75,.18); }
+    .sound-alert.active { animation: alertFlash 850ms ease-in-out infinite; }
+    .sound-alert-icon { width:42px; height:42px; flex:0 0 auto; display:grid; place-items:center; border-radius:14px; background:rgba(255,85,100,.22); color:#fff; font-size:23px; font-weight:950; }
+    .sound-alert-copy { min-width:0; flex:1; }
+    .sound-alert-kicker { color:#ffb8bf; font-size:9px; font-weight:900; letter-spacing:.16em; }
+    .sound-alert-title { color:#fff; font-size:19px; font-weight:950; letter-spacing:.03em; margin-top:2px; }
+    .sound-alert-detail { color:#ffd5d9; font-size:10px; line-height:1.4; margin-top:3px; }
+    .sound-alert-level { color:#fff; font-size:24px; font-weight:950; letter-spacing:-.05em; white-space:nowrap; }
+    .sound-alert-level small { display:block; color:#ffb8bf; font-size:8px; letter-spacing:.1em; text-align:right; }
+    @keyframes alertFlash { 0%,100% { border-color:rgba(255,90,105,.65); filter:brightness(1); } 50% { border-color:#ffb0b8; filter:brightness(1.22); } }
+    .panel { background: linear-gradient(160deg, rgba(20,30,43,.96), rgba(14,21,31,.96)); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 13px; box-shadow: 0 12px 28px rgba(0,0,0,.12); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+    .panel-title { font-size: 12px; font-weight: 850; letter-spacing: .10em; }
+    .panel-kicker { color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: 7px; font-size: 9px; font-weight: 850; letter-spacing: .09em; color: var(--cyan); background: var(--cyan-dim); border: 1px solid rgba(85,214,232,.16); white-space: nowrap; }
+    .tag.simulated { color: var(--amber); background: rgba(255,191,105,.09); border-color: rgba(255,191,105,.16); }
+    .tag.neutral { color: #a8b7c8; background: rgba(168,183,200,.08); border-color: rgba(168,183,200,.13); }
+    .radar-wrap { position: relative; width: 100%; max-width: 380px; margin: 0 auto; }
+    .radar { display: block; width: 100%; height: auto; overflow: visible; }
+    .radar .ring { fill: none; stroke: rgba(130,165,194,.20); stroke-width: 1; }
+    .radar .axis { stroke: rgba(130,165,194,.14); stroke-width: 1; stroke-dasharray: 3 5; }
+    .radar .cone { fill: rgba(85,214,232,.075); stroke: rgba(85,214,232,.23); stroke-width: 1; }
+    .radar .sweep { fill: none; stroke: rgba(85,214,232,.22); stroke-width: 1.4; stroke-dasharray: 4 5; }
+    .radar .user-core { fill: #dffaff; stroke: rgba(85,214,232,.4); stroke-width: 7; }
+    .radar .obstacle { fill: var(--amber); stroke: rgba(255,191,105,.24); stroke-width: 8; filter: drop-shadow(0 0 7px rgba(255,191,105,.35)); }
+    .radar .obstacle.none { opacity: 0; }
+    .radar .radar-label { font-size: 9px; fill: #8295a9; font-weight: 750; letter-spacing: 1px; }
+    .radar .range-label { font-size: 9px; fill: #65798e; }
+    .radar-caption { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; margin-top: -3px; }
+    .radar-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin-top: 13px; }
+    #acousticRadarPanel .stat-cell { min-width:0; padding:9px 7px; }
+    #acousticRadarPanel .stat-label { font-size:8px; }
+    #acousticRadarPanel .stat-value { font-size:15px; overflow-wrap:anywhere; }
+    .stat-cell { padding: 11px 12px; border-radius: 13px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.045); }
+    .stat-label { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .11em; }
+    .stat-value { font-size: 18px; font-weight: 800; margin-top: 5px; letter-spacing: -.03em; }
+    .stat-unit { color: var(--muted); font-size: 10px; font-weight: 600; }
+    .sound-radar-wrap { width: 100%; max-width: 340px; margin: 0 auto; position: relative; }
+    .sound-radar { display: block; width: 100%; height: auto; }
+    .sound-radar .ring { fill: none; stroke: rgba(130,165,194,.20); stroke-width: 1; }
+    .sound-radar .axis { stroke: rgba(130,165,194,.13); stroke-width: 1; stroke-dasharray: 3 5; }
+    .sound-radar .bearing-line { stroke: rgba(85,214,232,.78); stroke-width: 1.8; stroke-dasharray: 4 4; opacity: 0; }
+    .sound-radar .source-halo { fill: rgba(255,191,105,.10); stroke: rgba(255,191,105,.18); stroke-width: 1; opacity: 0; }
+    .sound-radar .source-marker { fill: var(--amber); stroke: rgba(255,191,105,.30); stroke-width: 7; filter: drop-shadow(0 0 8px rgba(255,191,105,.42)); opacity: 0; }
+    .sound-radar .user-core { fill: #dffaff; stroke: rgba(85,214,232,.4); stroke-width: 7; }
+    .sound-radar .radar-label { font-size: 9px; fill: #8295a9; font-weight: 750; letter-spacing: 1px; }
+    .sound-radar .range-label { font-size: 8px; fill: #65798e; }
+    .sound-radar .radar-sweep-fill { fill: rgba(85,214,232,.10); stroke: rgba(85,214,232,.10); stroke-width: 1; }
+    .sound-radar .radar-sweep-line { stroke: rgba(112,232,245,.9); stroke-width: 1.7; filter: drop-shadow(0 0 5px rgba(85,214,232,.55)); }
+    .sound-radar .sweep-group { opacity: .12; transform-box: view-box; transform-origin: 160px 160px; }
+    .sound-radar.running .sweep-group { opacity: 1; animation: acousticSweep 4.8s linear infinite; }
+    @keyframes acousticSweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .radar-blip { stroke: rgba(255,255,255,.85); stroke-width: 1.2; filter: drop-shadow(0 0 6px currentColor); }
+    .radar-blip.unknown { fill: #b5c4d4; color: #b5c4d4; }
+    .radar-blip.speech { fill: #7b9cff; color: #7b9cff; }
+    .radar-blip.impact { fill: #ffbf69; color: #ffbf69; }
+    .radar-blip.vehicle { fill: #66e0a3; color: #66e0a3; }
+    .radar-blip.alarm { fill: #ff6e7a; color: #ff6e7a; }
+    .acoustic-classifier-status { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 10px; margin-top:11px; border:1px solid rgba(85,214,232,.14); border-radius:11px; background:rgba(85,214,232,.045); color:#b9cad8; font-size:9px; line-height:1.4; }
+    .acoustic-classifier-status strong { color:var(--cyan); font-size:9px; letter-spacing:.07em; }
+    .acoustic-history { margin-top:14px; }
+    .acoustic-history-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
+    .acoustic-history-title { color:#dbe7f2; font-size:10px; font-weight:850; letter-spacing:.1em; }
+    .acoustic-history-count { color:var(--muted); font-size:9px; }
+    .acoustic-event-list { display:flex; flex-direction:column; }
+    .acoustic-event { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:9px; align-items:center; padding:10px 0; border-top:1px solid rgba(255,255,255,.055); }
+    .acoustic-event-icon { width:29px; height:29px; display:grid; place-items:center; border-radius:10px; background:rgba(181,196,212,.1); color:#b5c4d4; font-size:12px; font-weight:900; }
+    .acoustic-event-icon.speech { background:rgba(123,156,255,.13); color:#9bb2ff; }
+    .acoustic-event-icon.impact { background:rgba(255,191,105,.13); color:#ffcf8e; }
+    .acoustic-event-icon.vehicle { background:rgba(102,224,163,.13); color:#86eab5; }
+    .acoustic-event-icon.alarm { background:rgba(255,110,122,.13); color:#ff9aa2; }
+    .acoustic-event-name { color:#edf4fb; font-size:10px; font-weight:800; }
+    .acoustic-event-detail { color:var(--muted); font-size:9px; margin-top:3px; line-height:1.35; }
+    .acoustic-event-meta { color:var(--muted); font-size:8px; text-align:right; white-space:nowrap; }
+    .acoustic-empty { padding:14px 8px; color:var(--muted); text-align:center; font-size:9px; line-height:1.5; }
+
+    .sound-radar.active .source-halo { opacity: 1; animation: soundPulse 1.4s ease-out infinite; }
+    .sound-radar.active .source-marker { opacity: 1; }
+    .sound-radar.active .bearing-line { opacity: .9; }
+    .sound-radar.undirected .source-halo { opacity: 1; animation: soundPulse 1.4s ease-out infinite; }
+    @keyframes soundPulse { 0% { transform: scale(.72); opacity: .5; } 100% { transform: scale(1.35); opacity: 0; } }
+    .channel-strip { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; margin-top: 13px; }
+    .channel-pill { padding: 8px 5px; text-align: center; border-radius: 10px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.05); min-width: 0; }
+    .channel-name { color: var(--muted); font-size: 8px; font-weight: 850; letter-spacing: .08em; }
+    .channel-value { color: #dce8f2; font-size: 11px; font-weight: 800; margin-top: 4px; }
+    .channel-track { height: 4px; margin-top: 6px; background: #243244; border-radius: 9px; overflow: hidden; }
+    .channel-fill { height: 100%; width: 0%; border-radius: inherit; background: var(--cyan); transition: width .1s linear; }
+    .channel-strip.mono { grid-template-columns: 1fr; }
+    .channel-strip.mono .channel-pill { padding:10px 12px; }
+    .channel-strip.mono .channel-track { height:7px; }
+    .mono-pan-panel { margin-top:13px; padding:12px; border:1px solid rgba(85,214,232,.17); border-radius:14px; background:rgba(85,214,232,.045); }
+    .mono-pan-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .mono-pan-heading { color:#dffaff; font-size:10px; font-weight:900; letter-spacing:.1em; }
+    .mono-pan-result { color:var(--cyan); font-size:11px; font-weight:900; text-align:right; }
+    .pan-track { position:relative; height:18px; margin:13px 5px 5px; border-radius:99px; border:1px solid rgba(145,177,204,.22); background:linear-gradient(90deg,rgba(123,156,255,.28),rgba(85,214,232,.20) 50%,rgba(255,191,105,.28)); }
+    .pan-track:before { content:""; position:absolute; top:-4px; bottom:-4px; left:50%; width:1px; background:rgba(238,248,255,.7); }
+    .pan-marker { position:absolute; top:50%; left:50%; width:17px; height:17px; border:3px solid #fff; border-radius:50%; background:var(--cyan); box-shadow:0 0 0 4px rgba(85,214,232,.18),0 0 14px rgba(85,214,232,.62); transform:translate(-50%,-50%); transition:left .18s ease; }
+    .pan-track.scanning .pan-marker { background:var(--amber); box-shadow:0 0 0 5px rgba(255,191,105,.18),0 0 18px rgba(255,191,105,.8); }
+    .pan-labels { display:flex; justify-content:space-between; color:var(--muted); font-size:8px; font-weight:900; letter-spacing:.13em; }
+    .mono-pan-note { color:var(--muted); font-size:9px; line-height:1.5; margin-top:9px; }
+    .direction-grid.mono-pan .direction-cell.back { opacity:.2; filter:grayscale(1); }
+    .direction-grid.mono-pan .direction-cell.front { border-color:rgba(85,214,232,.45); color:var(--cyan); background:rgba(85,214,232,.09); }
+    .direction-grid.mono-pan .direction-cell.left.active,.direction-grid.mono-pan .direction-cell.right.active { color:var(--amber); background:rgba(255,191,105,.14); border-color:rgba(255,191,105,.55); }
+    .calibration-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; margin-top: 10px; }
+    .calibration-btn { min-height: 40px; border: 1px solid rgba(85,214,232,.16); border-radius: 10px; background: rgba(85,214,232,.06); color: #b9f3fa; font-size: 9px; font-weight: 850; letter-spacing: .06em; cursor: pointer; }
+    .calibration-btn:disabled { opacity: .4; }
+    .calibration-status { margin-top: 10px; padding: 10px 11px; border-radius: 11px; background: rgba(255,255,255,.035); color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .calibration-status.recording { color: #ffe0b5; background: rgba(255,191,105,.08); border: 1px solid rgba(255,191,105,.16); }
+    .radar-note { color: var(--muted); font-size: 9px; line-height: 1.5; margin-top: 10px; }
+    .audio-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+    .audio-value { font-size: 31px; font-weight: 820; letter-spacing: -.06em; line-height: 1; }
+    .audio-value small { font-size: 11px; color: var(--muted); font-weight: 650; letter-spacing: 0; }
+    .audio-state { color: var(--muted); text-align: right; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+    .meter-track { height: 9px; background: #202d3c; border-radius: 99px; overflow: hidden; margin: 15px 0 8px; }
+    .meter-fill { height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #47c8d9, #7ce4b4 70%, #ffbf69); transition: width .09s linear; box-shadow: 0 0 13px rgba(85,214,232,.25); }
+    .waveform { width: 100%; height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 3px; overflow: hidden; }
+    .wave-bar { flex: 1; min-width: 2px; height: 3px; border-radius: 3px; background: rgba(85,214,232,.34); transform-origin: center; transition: height .09s linear, background .12s ease; }
+    .button-row { display: flex; gap: 8px; margin-top: 13px; }
+    .btn { min-height: 43px; padding: 0 13px; border-radius: 13px; border: 1px solid var(--line); background: rgba(255,255,255,.045); font-size: 10px; font-weight: 850; letter-spacing: .08em; cursor: pointer; transition: transform .12s ease, background .12s ease, border-color .12s ease; }
+    .btn:active { transform: scale(.98); }
+    .btn.primary { background: var(--cyan); color: #05212a; border-color: transparent; flex: 1; }
+    .btn.danger { color: #ff9aa2; border-color: rgba(255,110,122,.25); background: rgba(255,110,122,.07); flex: 1; }
+    .btn.ghost { flex: 1; }
+    .btn:disabled { opacity: .38; cursor: not-allowed; }
+    .direction-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 48px 48px 48px; gap: 7px; max-width: 290px; margin: 0 auto; }
+    .direction-cell { display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 13px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.025); color: var(--muted-2); font-size: 9px; font-weight: 850; letter-spacing: .10em; gap: 3px; }
+    .direction-cell .arrow { font-size: 17px; line-height: 1; color: currentColor; }
+    .direction-reading { min-height: 9px; font-size: 8px; font-weight: 850; letter-spacing: .04em; }
+    .direction-cell.front { grid-column: 2; grid-row: 1; }
+    .direction-cell.left { grid-column: 1; grid-row: 2; }
+    .direction-cell.center { grid-column: 2; grid-row: 2; background: rgba(255,255,255,.015); border-style: dashed; }
+    .direction-cell.right { grid-column: 3; grid-row: 2; }
+    .direction-cell.back { display: flex; grid-column: 2; grid-row: 3; }
+    .direction-cell.active { color: var(--amber); background: rgba(255,191,105,.12); border-color: rgba(255,191,105,.43); box-shadow: 0 0 22px rgba(255,191,105,.08); }
+    .direction-footer { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .direction-note { color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .small-link { border: 0; background: transparent; color: var(--cyan); font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap; padding: 6px 0 6px 8px; }
+    .sensor-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.055); }
+    .sensor-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .sensor-name { color: #d8e3ee; font-size: 11px; font-weight: 700; }
+    .sensor-sub { color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .sensor-value { text-align: right; font-size: 12px; font-weight: 800; }
+    .sensor-value small { color: var(--muted); font-size: 9px; font-weight: 600; }
+    .bottom-nav { position: fixed; z-index: 10; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 560px); padding: 9px 18px calc(9px + var(--safe-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(10,15,23,.94); backdrop-filter: blur(18px); border-top: 1px solid rgba(160,184,210,.12); }
+    .nav-btn { border: 0; background: transparent; color: var(--muted-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 5px; font-size: 9px; letter-spacing: .1em; font-weight: 850; cursor: pointer; }
+    .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .nav-btn.active { color: var(--cyan); }
+    .activity-list { display: flex; flex-direction: column; gap: 0; }
+    .activity-item { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.055); }
+    .activity-item:last-child { border-bottom: 0; }
+    .event-icon { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgba(85,214,232,.10); color: var(--cyan); font-size: 13px; }
+    .event-icon.sim { color: var(--amber); background: rgba(255,191,105,.10); }
+    .event-icon.warn { color: var(--red); background: rgba(255,110,122,.10); }
+    .event-title { font-size: 11px; font-weight: 750; }
+    .event-detail { color: var(--muted); font-size: 9px; margin-top: 3px; line-height: 1.35; }
+    .event-time { color: var(--muted-2); font-size: 9px; white-space: nowrap; }
+    .empty-state { text-align: center; padding: 38px 16px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .setting-row { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .setting-row:last-child { border-bottom: 0; }
+    .setting-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .setting-title { font-size: 11px; font-weight: 750; }
+    .setting-description { color: var(--muted); font-size: 9px; line-height: 1.45; margin-top: 5px; }
+    .setting-value { color: var(--cyan); font-size: 11px; font-weight: 800; white-space: nowrap; }
+    input[type="range"] { width: 100%; margin: 14px 0 2px; accent-color: var(--cyan); }
+    .select-control { width: 100%; border-radius: 11px; padding: 12px; margin-top: 10px; border: 1px solid var(--line); background: #101a27; color: var(--text); font-size: 11px; outline: none; }
+    .toggle { width: 42px; height: 24px; position: relative; flex: 0 0 auto; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle span { position: absolute; inset: 0; background: #2a394a; border-radius: 20px; cursor: pointer; transition: .18s; }
+    .toggle span:before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #9aabba; border-radius: 50%; transition: .18s; }
+    .toggle input:checked + span { background: rgba(85,214,232,.35); }
+    .toggle input:checked + span:before { transform: translateX(18px); background: var(--cyan); }
+    .scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .scenario-btn { min-height: 42px; padding: 8px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,255,255,.035); font-size: 9px; font-weight: 750; cursor: pointer; color: #c5d3df; }
+    .direction-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+    .direction-trigger { padding: 10px 3px; border-radius: 10px; border: 1px solid rgba(255,191,105,.18); background: rgba(255,191,105,.06); color: #ffd49b; font-size: 9px; font-weight: 850; cursor: pointer; }
+    .notice { display: flex; gap: 9px; padding: 12px; border-radius: 13px; background: rgba(255,191,105,.07); border: 1px solid rgba(255,191,105,.15); color: #d8c29f; font-size: 9px; line-height: 1.5; }
+    .notice strong { color: #ffe0b5; }
+    .hardware-box { text-align: center; padding: 24px 14px; }
+    .hardware-symbol { width: 52px; height: 52px; display: grid; place-items: center; margin: 0 auto 14px; border: 1px solid rgba(255,110,122,.24); border-radius: 17px; background: rgba(255,110,122,.08); color: var(--red); font-size: 21px; }
+    .hardware-box h3 { margin: 0 0 7px; font-size: 15px; }
+    .hardware-box p { margin: 0 auto; max-width: 290px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .hardware-list { text-align: left; margin-top: 18px; padding: 0 4px; }
+    .hardware-list div { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 10px; }
+    .hardware-list span:last-child { color: var(--muted); }
+    .footnote { color: var(--muted-2); font-size: 9px; text-align: center; line-height: 1.5; padding: 4px 10px 16px; }
+    .toast { position: fixed; z-index: 30; left: 50%; bottom: calc(82px + var(--safe-bottom)); transform: translate(-50%, 12px); max-width: calc(100% - 34px); padding: 11px 14px; background: #e9f8fc; color: #0a2630; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.3); font-size: 11px; font-weight: 750; opacity: 0; pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .hidden { display: none !important; }
+    @media (min-width: 520px) { .app-shell { padding-left: 22px; padding-right: 22px; } .page-heading { font-size: 28px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-  <main id="boot">
-    <div class="mark" aria-hidden="true">◉</div>
-    <h1>SILENTALERT</h1>
-    <p><span class="pulse"></span>Loading mono acoustic pan monitor…</p>
-    <p>The static app is assembled locally in this browser. Microphone access is requested only after you tap START MICROPHONE.</p>
-  </main>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h3l2.2-5 3.6 10 2.2-5H20"/><path d="M12 2.8a9.2 9.2 0 1 0 9.2 9.2" opacity=".45"/></svg></div>
+        <div><div class="brand-name">SILENTALERT</div><div class="brand-sub">Assistive environment monitor</div></div>
+      </div>
+      <div class="mode-chip live" id="modeChip"><span class="dot"></span><span id="modeChipText">LIVE + SIM</span></div>
+    </header>
+
+    <main>
+      <section class="screen active" id="monitorScreen" aria-label="Monitor">
+        <div class="eyebrow">Environmental awareness</div>
+        <h1 class="page-heading">Monitor</h1>
+        <div class="sound-alert hidden" id="soundAlertBanner" role="alert" aria-live="assertive">
+          <div class="sound-alert-icon" aria-hidden="true">!</div>
+          <div class="sound-alert-copy"><div class="sound-alert-kicker">ENVIRONMENTAL SOUND ALERT</div><div class="sound-alert-title" id="soundAlertTitle">SOUND DETECTED</div><div class="sound-alert-detail" id="soundAlertDetail">Microphone signal exceeded the alert threshold.</div></div>
+          <div class="sound-alert-level"><span id="soundAlertLevel">0</span><small>RELATIVE %</small></div>
+        </div>
+        <div class="status-banner" id="statusBanner">
+          <div class="status-copy"><div class="status-label">SYSTEM STATUS</div><div class="status-value" id="systemStatus">READY</div><div class="status-desc" id="systemDescription">Start the microphone to monitor environmental sound.</div></div>
+          <div class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></div>
+        </div>
+
+        <section class="panel" id="radarPanel">
+          <div class="panel-head"><div><div class="panel-title">FORWARD OBSTACLE RADAR</div><div class="panel-kicker">Single-axis distance visualization</div></div><span class="tag simulated" id="radarTag">SIMULATED</span></div>
+          <div class="radar-wrap">
+            <svg class="radar" viewBox="0 0 340 246" role="img" aria-label="Forward-facing simulated distance radar. This is not a 360-degree scanner.">
+              <defs><linearGradient id="coneGradient" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#55d6e8" stop-opacity=".02"/><stop offset="1" stop-color="#55d6e8" stop-opacity=".12"/></linearGradient></defs>
+              <path class="cone" d="M170 215 L82 48 Q170 10 258 48 Z" fill="url(#coneGradient)"/>
+              <path class="ring" d="M116 215 A54 54 0 0 1 224 215"/><path class="ring" d="M62 215 A108 108 0 0 1 278 215"/><path class="ring" d="M23 215 A147 147 0 0 1 317 215"/>
+              <path class="axis" d="M170 215 V20"/><path class="sweep" d="M170 215 L92 68 M170 215 L248 68"/>
+              <text class="radar-label" x="170" y="14" text-anchor="middle">FRONT</text>
+              <text class="range-label" x="231" y="166">1 m</text><text class="range-label" x="285" y="111">2 m</text><text class="range-label" x="301" y="70">3 m</text>
+              <circle class="obstacle none" id="radarObstacle" cx="170" cy="116" r="7"/>
+              <circle class="user-core" cx="170" cy="215" r="7"/>
+              <text class="radar-label" x="170" y="239" text-anchor="middle">YOU</text>
+            </svg>
+            <div class="radar-caption"><span>FORWARD FIELD OF VIEW</span><span id="radarReadingCaption">NO OBSTACLE</span></div>
+          </div>
+          <div class="radar-stats">
+            <div class="stat-cell"><div class="stat-label">DISTANCE</div><div class="stat-value" id="distanceValue">— <span class="stat-unit">cm</span></div></div>
+            <div class="stat-cell"><div class="stat-label">OBSTACLE STATUS</div><div class="stat-value" id="obstacleStatus" style="font-size:13px">CLEAR</div></div>
+          </div>
+        </section>
+
+        <section class="panel" id="acousticRadarPanel">
+          <div class="panel-head"><div><div class="panel-title">ACOUSTIC RADAR</div><div class="panel-kicker">Live acoustic activity · experimental direction</div></div><span class="tag neutral" id="acousticRadarTag">WAITING FOR MIC</span></div>
+          <div class="sound-radar-wrap">
+            <svg class="sound-radar" id="soundRadar" viewBox="0 0 320 320" role="img" aria-label="Approximate acoustic radar. Pings show estimated bearing and calibrated relative distance, not guaranteed physical source positions.">
+              <circle class="ring" cx="160" cy="160" r="24"/><circle class="ring" cx="160" cy="160" r="48"/><circle class="ring" cx="160" cy="160" r="72"/><circle class="ring" cx="160" cy="160" r="96"/><circle class="ring" cx="160" cy="160" r="120"/>
+              <path class="axis" d="M160 22 V298 M22 160 H298 M62 62 L258 258 M258 62 L62 258"/>
+              <text class="radar-label" x="160" y="15" text-anchor="middle">FRONT</text><text class="radar-label" x="160" y="313" text-anchor="middle">BACK</text>
+              <g class="sweep-group" id="soundRadarSweep"><path class="radar-sweep-fill" d="M160 160 L160 38 A122 122 0 0 1 265.7 99 Z"/><line class="radar-sweep-line" x1="160" y1="160" x2="160" y2="38"/></g>
+              <g id="soundRadarBlips" aria-hidden="true"></g>
+              <circle class="user-core" cx="160" cy="160" r="8"/><text class="radar-label" x="160" y="181" text-anchor="middle">MIC</text>
+            </svg>
+          </div>
+          <div class="radar-caption"><span id="soundRadarMode">WAITING FOR AUDIO</span><span id="soundRadarBearing">ACTIVITY ONLY · NO BEARING</span></div>
+          <div class="radar-stats">
+            <div class="stat-cell"><div class="stat-label">RELATIVE SIGNAL</div><div class="stat-value" id="soundRadarStrength">0<span class="stat-unit">%</span></div></div>
+            <div class="stat-cell"><div class="stat-label">BEARING</div><div class="stat-value" id="soundRadarDirection" style="font-size:13px">UNKNOWN</div></div>
+            <div class="stat-cell"><div class="stat-label">ESTIMATED RANGE</div><div class="stat-value" id="soundRadarDistance" style="font-size:13px">UNCALIBRATED</div></div>
+          </div>
+          <div class="acoustic-classifier-status"><span id="acousticClassifierMessage">On-device sound classifier will load when monitoring starts.</span><strong id="acousticClassifierState">MODEL IDLE</strong></div>
+          <div class="channel-strip" id="channelStrip" aria-label="Audio channel levels"></div>
+          <div class="acoustic-history">
+            <div class="acoustic-history-head"><span class="acoustic-history-title">RECENT SOUND EVENTS</span><span class="acoustic-history-count" id="acousticHistoryCount">0 THIS SESSION</span></div>
+            <div class="acoustic-event-list" id="acousticEventList" aria-live="polite"><div class="acoustic-empty">No sound events yet. Start monitoring to build a temporary session history.</div></div>
+          </div>
+          <div class="mono-pan-panel hidden" id="monoPanPanel">
+            <div class="mono-pan-top"><div class="mono-pan-heading">MONO MIC · LEFT / RIGHT PAN</div><div class="mono-pan-result" id="monoPanResult">CENTER · FRONT REF</div></div>
+            <div class="pan-track" id="panTrack"><div class="pan-marker" id="panMarker"></div></div>
+            <div class="pan-labels"><span>LEFT</span><span>FRONT / MIC</span><span>RIGHT</span></div>
+            <div class="mono-pan-note" id="monoPanLiveNote">One audio channel has no stereo left/right information. For an experimental pan estimate, enable phone orientation and sweep the phone slowly left-to-right while the sound is active.</div>
+          </div>
+          <div class="radar-note" id="acousticRadarNote">Experimental estimate only. The phone browser may expose only mono audio. In mono mode, the front marker is the phone's reference direction; left/right is estimated only during an intentional phone-rotation intensity sweep. Marker size represents relative signal level, not distance.</div>
+        </section>
+
+        <section class="panel" id="audioPanel">
+          <div class="panel-head"><div><div class="panel-title">LIVE SOUND INPUT</div><div class="panel-kicker">Phone microphone · processed locally</div></div><span class="tag" id="micTag">MIC OFF</span></div>
+          <div class="audio-top"><div class="audio-value"><span id="audioPercent">0</span><small> / 100 RELATIVE</small></div><div class="audio-state" id="audioState">NOT LISTENING</div></div>
+          <div class="meter-track" role="meter" aria-label="Relative microphone signal level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="audioMeter"><div class="meter-fill" id="meterFill"></div></div>
+          <div class="waveform" id="waveform" aria-hidden="true"></div>
+          <div class="button-row" id="micButtons"><button class="btn primary" id="startMicBtn">START MICROPHONE</button><button class="btn danger" id="stopMicBtn" disabled>STOP</button></div>
+          <div class="setting-description" style="margin-top:10px">Relative signal level only — not calibrated dB SPL. Audio is not recorded or uploaded.</div>
+        </section>
+
+        <section class="panel" id="directionPanel">
+          <div class="panel-head"><div><div class="panel-title">SOUND DIRECTION</div><div class="panel-kicker">Calibrated multi-channel sound estimate</div></div><span class="tag neutral" id="directionTag">DIRECTION UNKNOWN</span></div>
+          <div class="direction-grid">
+            <div class="direction-cell front" id="dir-front"><span class="arrow">↑</span><span>FRONT</span><span class="direction-reading" id="read-front"></span></div>
+            <div class="direction-cell left" id="dir-left"><span class="arrow">←</span><span>LEFT</span><span class="direction-reading" id="read-left"></span></div>
+            <div class="direction-cell center"><span class="arrow">◎</span><span>YOU</span></div>
+            <div class="direction-cell right" id="dir-right"><span class="arrow">→</span><span>RIGHT</span><span class="direction-reading" id="read-right"></span></div>
+            <div class="direction-cell back" id="dir-back"><span class="arrow">↓</span><span>BACK</span><span class="direction-reading" id="read-back"></span></div>
+          </div>
+          <div style="display:flex;justify-content:center;margin-top:7px"><span class="setting-description">Directional guestimates require multiple browser-exposed audio channels and a completed calibration.</span></div>
+          <div class="direction-footer"><div class="direction-note" id="directionNote">Direction requires multiple browser-exposed channels and per-phone calibration.</div><button class="small-link" id="directionSettingsBtn">SIM CONTROLS ↗</button></div>
+        </section>
+
+        <section class="panel" id="sensorPanel">
+          <div class="panel-head"><div><div class="panel-title">SENSOR SNAPSHOT</div><div class="panel-kicker">Live and simulated sources shown separately</div></div><span class="tag simulated">PROTOTYPE</span></div>
+          <div class="sensor-row"><div><div class="sensor-name">Phone microphone</div><div class="sensor-sub">Audio input / relative signal</div></div><div class="sensor-value" id="micSensorValue">OFF</div></div>
+          <div class="sensor-row"><div><div class="sensor-name">VL53L0X distance sensor</div><div class="sensor-sub" id="lidarSensorSub">Forward-axis simulation</div></div><div class="sensor-value" id="lidarSensorValue">SIMULATED</div></div>
+          <div class="sensor-row"><div><div class="sensor-name">4 × INMP441 target hardware</div><div class="sensor-sub">Directional channels</div></div><div class="sensor-value" id="directionSensorValue">SIMULATED</div></div>
+          <div class="sensor-row"><div><div class="sensor-name">Last simulated distance update</div><div class="sensor-sub">Most recent virtual VL53L0X reading</div></div><div class="sensor-value" id="lastLidarReading">—</div></div>
+          <div class="sensor-row"><div><div class="sensor-name">ESP32-WROOM-32</div><div class="sensor-sub">Hardware controller</div></div><div class="sensor-value" style="color:var(--red)">NOT CONNECTED</div></div>
+        </section>
+        <div class="footnote">Research demonstration only. Simulated sensor values are not hardware measurements and this prototype does not guarantee hazard detection or prevent accidents.</div>
+      </section>
+
+      <section class="screen" id="activityScreen" aria-label="Activity">
+        <div class="eyebrow">Recent system events</div><h1 class="page-heading">Activity</h1>
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">EVENT TIMELINE</div><div class="panel-kicker" id="activityCount">0 events recorded on this device</div></div><button class="small-link" id="clearLogBtn">CLEAR LOG</button></div>
+          <div class="activity-list" id="activityList"><div class="empty-state">No activity yet.<br>Start the microphone or run a simulation to create events.</div></div>
+        </div>
+        <div class="notice"><span>ⓘ</span><div><strong>Privacy note</strong><br>Only event labels and timestamps are saved locally in this browser. Raw microphone audio is never recorded or stored.</div></div>
+      </section>
+
+      <section class="screen" id="settingsScreen" aria-label="Settings">
+        <div class="eyebrow">Configure your demonstration</div><h1 class="page-heading">Settings</h1>
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">OPERATING MODE</div><div class="panel-kicker">Choose the source of each sensor stream</div></div></div>
+          <select class="select-control" id="modeSelect" aria-label="Operating mode">
+            <option value="live">Live microphone + simulated sensors</option>
+            <option value="simulation">Full simulation</option>
+            <option value="hardware">Hardware integration (not configured)</option>
+          </select>
+          <div class="setting-description">Changing modes does not connect to physical hardware. The hardware option is an integration placeholder.</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">MICROPHONE</div><div class="panel-kicker">Local browser audio processing</div></div><span class="tag" id="settingsMicTag">STOPPED</span></div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Detection sensitivity</div><div class="setting-description">Higher sensitivity detects quieter changes in signal level.</div></div><div class="setting-value" id="sensitivityValue">18%</div></div><input type="range" id="sensitivitySlider" min="5" max="45" value="18" step="1"></div>
+          <div class="notice"><span>ⓘ</span><div>Mic access is requested only after you tap <strong>START MICROPHONE</strong>. Keep the browser page open while testing.</div></div>
+          <div class="sensor-row"><div><div class="sensor-name">Audio channels exposed</div><div class="sensor-sub">Channels delivered by the browser, not physical mic count</div></div><div class="sensor-value" id="channelCountSettingValue">—</div></div>
+          <div class="setting-description" id="channelCapabilityNote">Start the microphone to inspect the available audio channels.</div>
+        </div>
+        <div class="panel" id="acousticCalibrationPanel">
+          <div class="panel-head"><div><div class="panel-title">ACOUSTIC RADAR CALIBRATION</div><div class="panel-kicker">Teach the app how each direction sounds on this phone</div></div><span class="tag neutral" id="calibrationTag">NOT CALIBRATED</span></div>
+          <div class="setting-description">Keep the phone in one fixed position and orientation. For each direction, tap its button and make several short claps or taps from that side during the capture. The app compares the relative channel pattern. This is an experimental guestimate, not laboratory localization.</div>
+          <div class="calibration-grid">
+            <button class="calibration-btn" data-calibrate-dir="front">CALIBRATE FRONT</button>
+            <button class="calibration-btn" data-calibrate-dir="right">CALIBRATE RIGHT</button>
+            <button class="calibration-btn" data-calibrate-dir="back">CALIBRATE BACK</button>
+            <button class="calibration-btn" data-calibrate-dir="left">CALIBRATE LEFT</button>
+          </div>
+          <div class="calibration-status" id="calibrationStatus">Start the live microphone first. Calibration is unavailable when the browser exposes only one audio channel.</div>
+          <button class="btn ghost" id="resetAcousticCalibrationBtn" style="width:100%;margin-top:9px">RESET DIRECTION CALIBRATION</button>
+          <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
+          <div class="panel-head"><div><div class="panel-title">REFERENCE SOUND · DISTANCE CALIBRATION</div><div class="panel-kicker">Set a known distance, then record a steady reference sound</div></div><span class="tag neutral" id="distanceCalibrationTag">NOT CALIBRATED</span></div>
+          <div class="setting-description">Place the same speaker/source at a measured distance and keep its volume fixed. Enter that distance, tap calibrate, then play a steady reference sound for 3 seconds. Later distance estimates assume similar source loudness and sound type. Different sources cannot be reliably ranged from loudness alone.</div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Known reference distance</div><div class="setting-description">Use a measured distance from 0.5 to 10 metres.</div></div><div class="setting-value"><input id="referenceDistanceInput" type="number" min="0.5" max="10" step="0.1" value="2" style="width:76px;background:#101722;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;text-align:right"> m</div></div></div>
+          <button class="btn primary" id="calibrateDistanceBtn" style="width:100%;margin-top:9px">CALIBRATE REFERENCE SOUND</button>
+          <div class="calibration-status" id="distanceCalibrationStatus">Distance is unavailable until a reference sound is calibrated. Use the same sound source and volume for best results.</div>
+          <button class="btn ghost" id="resetDistanceCalibrationBtn" style="width:100%;margin-top:9px">RESET DISTANCE CALIBRATION</button>
+        </div>
+        <div class="panel hidden" id="monoPanSettings">
+          <div class="panel-head"><div><div class="panel-title">MONO ACOUSTIC PAN SCAN</div><div class="panel-kicker">Use the phone's orientation and relative intensity peak</div></div><span class="tag neutral" id="headingSensorTag">ORIENTATION OFF</span></div>
+          <div class="setting-description">With one microphone channel, a stationary phone cannot distinguish left from right. This experimental scan uses the phone's orientation while you slowly turn it: the strongest detected signal during the sweep becomes the estimated direction. Hold the phone at one fixed position, keep the microphone aimed outward, and rotate horizontally across the active sound.</div>
+          <div class="sensor-row"><div><div class="sensor-name">Phone orientation sensor</div><div class="sensor-sub">Gyroscope / compass heading; no location data</div></div><div class="sensor-value" id="headingSensorStatus">NOT ENABLED</div></div>
+          <button class="btn primary" id="enableHeadingBtn" style="width:100%;margin-top:10px">ENABLE PHONE ORIENTATION</button>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Front reference</div><div class="setting-description">The phone's current facing direction is treated as FRONT when a sweep begins.</div></div><div class="setting-value" id="frontReferenceValue">NOT SET</div></div></div>
+          <div class="button-row"><button class="btn primary" id="startPanSweepBtn" disabled>START LEFT–RIGHT SWEEP</button><button class="btn danger" id="finishPanSweepBtn" disabled>FINISH</button></div>
+          <div class="calibration-status" id="monoPanScanStatus">Start the microphone, enable orientation, then begin a sweep. Slowly turn left and right while a steady sound is present.</div>
+          <button class="btn ghost" id="resetMonoPanBtn" style="width:100%;margin-top:9px">RESET PAN ESTIMATE</button>
+        </div>
+        <div class="panel" id="simulationSettings">
+          <div class="panel-head"><div><div class="panel-title">LIDAR SIMULATION</div><div class="panel-kicker">Virtual single-axis VL53L0X scenario</div></div><span class="tag simulated">SIMULATED</span></div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Obstacle detected</div><div class="setting-description">Show or hide one virtual obstacle in the forward field.</div></div><label class="toggle"><input type="checkbox" id="obstacleToggle" checked><span></span></label></div></div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Distance</div><div class="setting-description">Simulated forward distance reading.</div></div><div class="setting-value"><span id="distanceSliderValue">145</span> cm</div></div><input type="range" id="distanceSlider" min="20" max="350" value="145" step="5"></div>
+          <div class="scenario-grid">
+            <button class="scenario-btn" data-scenario="clear">NO OBSTACLE</button><button class="scenario-btn" data-scenario="near">NEAR · 45 CM</button><button class="scenario-btn" data-scenario="medium">MEDIUM · 145 CM</button><button class="scenario-btn" data-scenario="far">FAR · 280 CM</button><button class="scenario-btn" data-scenario="random">RANDOM SCENARIO</button><button class="scenario-btn" data-scenario="moving">MOVING OBJECT</button>
+          </div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Automatic obstacle scenarios</div><div class="setting-description">Periodically vary the virtual distance.</div></div><label class="toggle"><input type="checkbox" id="autoObstacleToggle"><span></span></label></div></div>
+        </div>
+        <div class="panel" id="directionSettings">
+          <div class="panel-head"><div><div class="panel-title">DIRECTION SIMULATION</div><div class="panel-kicker">Represents the proposed four-microphone arrangement</div></div><span class="tag simulated">SIMULATED</span></div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Enable direction simulation</div><div class="setting-description">Allows simulated channels alongside live phone mic input.</div></div><label class="toggle"><input type="checkbox" id="directionSimToggle"><span></span></label></div></div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Simulated intensity</div><div class="setting-description">Relative demonstration intensity.</div></div><div class="setting-value"><span id="directionIntensityValue">65</span>%</div></div><input type="range" id="directionIntensitySlider" min="10" max="100" value="65" step="5"></div>
+          <div class="direction-buttons"><button class="direction-trigger" data-direction="front">FRONT</button><button class="direction-trigger" data-direction="back">BACK</button><button class="direction-trigger" data-direction="left">LEFT</button><button class="direction-trigger" data-direction="right">RIGHT</button></div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Automatic direction events</div><div class="setting-description">Trigger a random directional event at intervals.</div></div><label class="toggle"><input type="checkbox" id="autoDirectionToggle"><span></span></label></div></div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Uncertain direction</div><div class="setting-description">Demonstrate when channels are too close to distinguish.</div></div><button class="btn ghost" id="uncertainDirectionBtn" style="min-height:34px">TRIGGER</button></div></div>
+        </div>
+        <div class="panel" id="fullSimSettings">
+          <div class="panel-head"><div><div class="panel-title">FULL SIMULATION AUDIO</div><div class="panel-kicker">Simulated sound activity — no microphone access</div></div><span class="tag simulated">SIMULATED</span></div>
+          <div class="setting-row"><div class="setting-head"><div><div class="setting-title">Automatic sound activity</div><div class="setting-description">Generate periodic simulated microphone events in Full Simulation mode.</div></div><label class="toggle"><input type="checkbox" id="autoSoundToggle"><span></span></label></div></div>
+          <button class="btn primary" id="simSoundBtn" style="width:100%;margin-top:11px">TRIGGER SIMULATED SOUND</button>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">HARDWARE INTEGRATION</div><div class="panel-kicker">Future provider placeholder</div></div><span class="tag neutral">NOT CONFIGURED</span></div>
+          <div class="sensor-row"><div class="sensor-name">ESP32-WROOM-32</div><span class="sensor-sub">Main controller</span></div>
+          <div class="sensor-row"><div class="sensor-name">4 × INMP441</div><span class="sensor-sub">Directional sound sensing</span></div>
+          <div class="sensor-row"><div class="sensor-name">VL53L0X</div><span class="sensor-sub">Distance measurement</span></div>
+          <div class="setting-description" style="margin-top:10px">No IP address, API, firmware endpoint, or transport method is assumed. USB Serial, Wi-Fi, and Bluetooth remain future decisions.</div>
+        </div>
+        <div class="button-row"><button class="btn ghost" id="resetSimulationBtn">RESET SIMULATION</button><button class="btn danger" id="stopAllBtn">STOP ALL INPUTS</button></div>
+        <div class="footnote">SilentAlert is a research prototype, not a certified assistive safety device.</div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-tab="monitor"><svg viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-8 2 2h4"/><path d="M3 4v16h18" opacity=".35"/></svg><span>MONITOR</span></button>
+    <button class="nav-btn" data-tab="activity"><svg viewBox="0 0 24 24"><path d="M5 4h14M5 9h14M5 14h9M5 19h9"/><circle cx="3" cy="4" r=".5" fill="currentColor"/><circle cx="3" cy="9" r=".5" fill="currentColor"/><circle cx="3" cy="14" r=".5" fill="currentColor"/><circle cx="3" cy="19" r=".5" fill="currentColor"/></svg><span>ACTIVITY</span></button>
+    <button class="nav-btn" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-1.8 3.1-2.2-.5a8 8 0 0 1-1.8 1l-.8 2.2h-3.6l-.8-2.2a8 8 0 0 1-1.8-1l-2.2.5-1.8-3.1 1.1-1.9a8 8 0 0 1 0-2l-1.1-1.9 1.8-3.1 2.2.5a8 8 0 0 1 1.8-1L10.4 4h3.6l.8 2.2a8 8 0 0 1 1.8 1l2.2-.5 1.8 3.1-1.1 1.9a8 8 0 0 1-.1 3.3Z" transform="translate(0 -1) scale(1 .92)"/></svg><span>SETTINGS</span></button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
-    (async () => {
-      const parts = [
-        './mono-pan-app.part01.b64','./mono-pan-app.part02.b64','./mono-pan-app.part03.b64',
-        './mono-pan-app.part04.b64','./mono-pan-app.part05.b64','./mono-pan-app.part06.b64','./mono-pan-app.part07.b64'
-      ];
-      try {
-        if (!('DecompressionStream' in window)) throw new Error('This browser cannot unpack the app. Update your mobile browser and reload.');
-        const segments = await Promise.all(parts.map(async url => {
-          const response = await fetch(url);
-          if (!response.ok) throw new Error('Could not load app segment: ' + url);
-          return response.text();
-        }));
-        const encoded = segments.join('');
-        if (encoded.length % 4) throw new Error('The application package is incomplete. Reload this page.');
-        const binary = atob(encoded);
-        const bytes = new Uint8Array(binary.length);
-        for (let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
-        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-        const appHtml = await new Response(stream).text();
-        document.open(); document.write(appHtml); document.close();
-      } catch (error) {
-        const root=document.getElementById('boot'); root.innerHTML='';
-        const title=document.createElement('h1'); title.textContent='Could not load SilentAlert';
-        const detail=document.createElement('p'); detail.textContent=error?.message||'Unknown loading error';
-        const hint=document.createElement('p'); hint.textContent='Check your connection and reload. The full source is available in this repository folder.';
-        root.append(title,detail,hint);
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const state = {
+      mode: 'live', micOn: false, micDetected: false, micLevel: 0, sensitivity: 18,
+      obstacle: true, distance: 145, autoObstacle: false, movingObstacle: false,
+      directionEnabled: false, direction: null, directionIntensity: 65,
+      autoDirection: false, autoSound: false, simulatedSound: false,
+      events: [], lastLog: Object.create(null), micStream: null, audioContext: null,
+      analyser: null, audioBuffer: null, raf: null, simAudioTimer: null,
+      autoObstacleTimer: null, autoDirectionTimer: null, movingTimer: null,
+      directionTimeout: null, soundTimeout: null, smoothLevel: 0, aboveFrames: 0, belowFrames: 0,
+      channelCount: 0, channelAnalysers: [], channelBuffers: [], channelRms: [], latestChannelRms: [],
+      trackSettings: null, micEstimatedDirection: null, bearingDegrees: null, directionConfidence: 0,
+      calibrationProfiles: {}, calibrationCapture: null, calibrationTimer: null,
+      headingEnabled:false, headingAvailable:false, currentHeading:null, headingTimestamp:0,
+      panScanActive:false, panScanBaseline:null, panScanBins:[], panLiveAngle:0,
+      panEstimateValid:false, panEstimateAngle:0, panEstimateDirection:null, panEstimateConfidence:0,
+      lastPanUiAt:0,
+      acousticEvents:[], lastAcousticEventId:null, classifier:null, classifierReady:false, classifierLoading:false, classifierStatus:'idle', classifierNode:null, classifierSource:null, classifierWorkletUrl:null, sweepTimer:null,
+      distanceCalibration:null, distanceCalibrationCapture:null, distanceCalibrationTimer:null, currentRawRms:0,
+      lastDistanceAt: Date.now()
+    };
+    const STORAGE_KEY = 'silentalert.activity.v1';
+    const CALIBRATION_KEY = 'silentalert.acoustic-calibration.v1';
+    const DISTANCE_CALIBRATION_KEY = 'silentalert.distance-calibration.v1';
+    const DIRECTIONS = ['front','right','back','left'];
+    const DIRECTION_ANGLES = {front:0,right:90,back:180,left:270};
+    const waveBars = [];
+    for (let i=0;i<36;i++) { const b=document.createElement('span'); b.className='wave-bar'; $('waveform').appendChild(b); waveBars.push(b); }
+    try {
+      const savedCalibration = JSON.parse(localStorage.getItem(CALIBRATION_KEY) || '{}');
+      if (savedCalibration && typeof savedCalibration === 'object' && savedCalibration.profiles) {
+        state.calibrationProfiles = savedCalibration.profiles;
+        state.calibrationChannelCount = savedCalibration.channelCount || 0;
       }
-    })();
+    } catch (_) { state.calibrationProfiles = {}; }
+    try { const savedDistance=JSON.parse(localStorage.getItem(DISTANCE_CALIBRATION_KEY)||'null'); if(savedDistance && Number(savedDistance.referenceRms)>0 && Number(savedDistance.referenceDistance)>0) state.distanceCalibration=savedDistance; } catch (_) { state.distanceCalibration=null; }
+    function normalizedVector(values) {
+      const sum = values.reduce((a,b)=>a+Math.max(0,b||0),0);
+      return sum > 0 ? values.map(v=>Math.max(0,v||0)/sum) : values.map(()=>0);
+    }
+    function cosineSimilarity(a,b) {
+      if (!a || !b || a.length !== b.length) return -1;
+      let dot=0, aa=0, bb=0;
+      for(let i=0;i<a.length;i++){dot+=a[i]*b[i];aa+=a[i]*a[i];bb+=b[i]*b[i];}
+      return aa && bb ? dot/(Math.sqrt(aa)*Math.sqrt(bb)) : -1;
+    }
+    function updateChannelStrip(levels=[]) {
+      const strip=$('channelStrip');
+      if (!strip) return;
+      if (!state.channelCount) { strip.innerHTML=''; strip.classList.remove('mono'); return; }
+      strip.classList.toggle('mono',state.channelCount===1 && state.mode==='live');
+      if (strip.children.length !== state.channelCount) {
+        strip.innerHTML='';
+        for(let i=0;i<state.channelCount;i++) {
+          const pill=document.createElement('div'); pill.className='channel-pill';
+          const name=document.createElement('div'); name.className='channel-name'; name.textContent=state.channelCount===1?'MONO INPUT':state.channelCount===2?(i===0?'LEFT CH':'RIGHT CH'):`CH ${i+1}`;
+          const value=document.createElement('div'); value.className='channel-value'; value.id=`channelValue${i}`; value.textContent='0%';
+          const track=document.createElement('div'); track.className='channel-track';
+          const fill=document.createElement('div'); fill.className='channel-fill'; fill.id=`channelFill${i}`;
+          track.appendChild(fill); pill.append(name,value,track); strip.appendChild(pill);
+        }
+      }
+      levels.forEach((v,i)=>{
+        const level=Math.max(0,Math.min(100,Math.round(v*360)));
+        const value=$(`channelValue${i}`), fill=$(`channelFill${i}`);
+        if(value) value.textContent=level+'%'; if(fill) fill.style.width=level+'%';
+      });
+    }
+    function saveCalibration() {
+      try { localStorage.setItem(CALIBRATION_KEY, JSON.stringify({channelCount:state.channelCount,profiles:state.calibrationProfiles})); } catch (_) {}
+      updateCalibrationUI();
+    }
+    function updateCalibrationUI() {
+      const count=Object.keys(state.calibrationProfiles||{}).length;
+      const complete=DIRECTIONS.every(d=>Array.isArray(state.calibrationProfiles[d]));
+      if($('calibrationTag')) { $('calibrationTag').textContent=complete?'4 DIRECTIONS READY':`${count}/4 CALIBRATED`; $('calibrationTag').className='tag '+(complete?'simulated':'neutral'); }
+      if($('channelCountSettingValue')) $('channelCountSettingValue').textContent=state.channelCount?`${state.channelCount} CH`:'—';
+      if($('channelCapabilityNote') && state.channelCount) {
+        $('channelCapabilityNote').textContent=`Browser exposed ${state.channelCount} audio channel${state.channelCount===1?'':'s'}. The phone may contain more physical microphones, but the browser only provides these channels to this app.`;
+      }
+      const capable=state.channelCount>=2;
+      const mono=state.channelCount===1 && state.mode==='live';
+      if($('acousticCalibrationPanel')) $('acousticCalibrationPanel').classList.remove('hidden');
+      if($('monoPanSettings')) $('monoPanSettings').classList.add('hidden');
+      document.querySelectorAll('[data-calibrate-dir]').forEach(btn=>btn.disabled=!state.micOn||!capable||!!state.calibrationCapture);
+      if($('resetAcousticCalibrationBtn')) $('resetAcousticCalibrationBtn').disabled=count===0;
+      updatePanControls();
+    }
+    const CLASSIFIER_MODEL_URL='https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite';
+    const CLASSIFIER_MODULE_URL='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14/+esm';
+    const CLASSIFIER_WASM_URL='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14/wasm';
+    const ACOUSTIC_MARKER_TTL=8000;
+    function updateClassifierStatus(status,message) {
+      state.classifierStatus=status;
+      const labels={idle:'MODEL IDLE',loading:'LOADING MODEL',ready:'ON-DEVICE AI',error:'MODEL UNAVAILABLE'};
+      if($('acousticClassifierState')) $('acousticClassifierState').textContent=labels[status]||status.toUpperCase();
+      if($('acousticClassifierMessage')) $('acousticClassifierMessage').textContent=message;
+      if($('soundRadar')) updateAcousticRadar();
+    }
+    async function loadAcousticClassifier() {
+      if(state.classifierReady) return state.classifier;
+      if(state.classifierLoading) {
+        while(state.classifierLoading) await new Promise(resolve=>setTimeout(resolve,120));
+        return state.classifierReady?state.classifier:null;
+      }
+      state.classifierLoading=true; updateClassifierStatus('loading','Loading the YAMNet audio model and local inference runtime…');
+      try {
+        const {AudioClassifier,FilesetResolver}=await import(CLASSIFIER_MODULE_URL);
+        const fileset=await FilesetResolver.forAudioTasks(CLASSIFIER_WASM_URL);
+        let response=null;
+        try { response=await caches.match(CLASSIFIER_MODEL_URL); } catch(_) {}
+        if(!response) {
+          response=await fetch(CLASSIFIER_MODEL_URL,{mode:'cors',cache:'force-cache'});
+          if(!response.ok) throw new Error('The audio model could not be downloaded.');
+          try { const cache=await caches.open('silentalert-acoustic-model-v1'); await cache.put(CLASSIFIER_MODEL_URL,response.clone()); } catch(_) {}
+        }
+        const modelBytes=new Uint8Array(await response.arrayBuffer());
+        const classifier=await AudioClassifier.createFromModelBuffer(fileset,modelBytes);
+        await classifier.setOptions({maxResults:20,scoreThreshold:0.08});
+        state.classifier=classifier; state.classifierReady=true;
+        updateClassifierStatus('ready','YAMNet is running on this phone. Audio windows are classified locally; raw audio is not saved or uploaded.');
+        return classifier;
+      } catch(error) {
+        updateClassifierStatus('error','Classifier unavailable. Sound-level alerts still work; category will remain Unknown. '+(error?.message||''));
+        return null;
+      } finally { state.classifierLoading=false; }
+    }
+    function mapAcousticCategory(label) {
+      const value=String(label||'').toLowerCase();
+      if(/alarm|siren|smoke detector|fire alarm|car alarm|reversing beep/.test(value)) return 'alarm';
+      if(/speech|conversation|narration|monologue|shout|yell|whisper|babbling|child speech|screaming|laughter|laugh/.test(value)) return 'speech';
+      if(/vehicle|car |truck|motorcycle|bus |engine|traffic|roadway|train|rail transport|horn/.test(value)) return 'vehicle';
+      if(/bang|knock|tap|thump|crash|clap|clapping|slam|impact|smash|door slam|wood hit|metal hit|glass break|explosion/.test(value)) return 'impact';
+      return null;
+    }
+    function classifyAudioWindow(samples,sampleRate) {
+      if(!state.classifierReady||!state.classifier||!state.micOn) return;
+      try {
+        const results=state.classifier.classify(samples,sampleRate);
+        const categories=results?.[0]?.classifications?.[0]?.categories||[];
+        const ranked=categories.map(item=>({label:item.categoryName||item.displayName||'Unknown',score:Number(item.score)||0,category:mapAcousticCategory(item.categoryName||item.displayName)})).filter(item=>item.category).sort((a,b)=>b.score-a.score);
+        const best=ranked[0];
+        if(!best||best.score<0.20) return;
+        const grouped={};
+        for(const item of ranked) grouped[item.category]=Math.max(grouped[item.category]||0,item.score);
+        const winner=Object.entries(grouped).sort((a,b)=>b[1]-a[1])[0];
+        if(!winner||winner[1]<0.20) return;
+        updateLatestAcousticEvent(winner[0],winner[1],best.label);
+      } catch(error) {
+        updateClassifierStatus('error','On-device classifier could not process this audio window. '+(error?.message||''));
+      }
+    }
+    function attachClassifierWorklet(stream,ctx) {
+      if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined') throw new Error('AudioWorklet is unavailable in this browser.');
+      const workletSource=`class SilentAlertPcmWindow extends AudioWorkletProcessor{constructor(){super();this.size=Math.round(sampleRate*.975);this.buffer=new Float32Array(this.size);this.offset=0;}process(inputs,outputs){const input=inputs[0]&&inputs[0][0];if(input){let i=0;while(i<input.length){const n=Math.min(input.length-i,this.size-this.offset);this.buffer.set(input.subarray(i,i+n),this.offset);this.offset+=n;i+=n;if(this.offset===this.size){const copy=this.buffer.slice();this.port.postMessage(copy,[copy.buffer]);this.offset=0;}}}for(const output of outputs){for(const channel of output)channel.fill(0);}return true;}}registerProcessor('silentalert-pcm-window',SilentAlertPcmWindow);`;
+      const blob= new Blob([workletSource],{type:'application/javascript'});
+      const blobUrl=URL.createObjectURL(blob); state.classifierWorkletUrl=blobUrl;
+      return ctx.audioWorklet.addModule(blobUrl).then(()=>{
+        const source=ctx.createMediaStreamSource(stream);
+        const node=new AudioWorkletNode(ctx,'silentalert-pcm-window',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:'explicit'});
+        node.port.onmessage=event=>classifyAudioWindow(event.data,ctx.sampleRate);
+        source.connect(node); node.connect(ctx.destination);
+        state.classifierSource=source; state.classifierNode=node;
+      });
+    }
+    function estimateDistanceMeters(currentRms) {
+      const calibration=state.distanceCalibration;
+      const current=Number(currentRms)||0;
+      if(!calibration || !(calibration.referenceRms>0) || current<0.00005) return null;
+      // Sound pressure amplitude approximately follows 1/r in a free field.
+      // This is only a same-source/same-volume estimate, not general-purpose ranging.
+      const estimate=calibration.referenceDistance*(calibration.referenceRms/current);
+      return Math.max(0.5,Math.min(10,estimate));
+    }
+    function updateDistanceCalibrationUI() {
+      const cal=state.distanceCalibration;
+      if($('distanceCalibrationTag')) $('distanceCalibrationTag').textContent=cal?'REFERENCE SET':'NOT CALIBRATED';
+      if($('distanceCalibrationTag')) $('distanceCalibrationTag').className='tag '+(cal?'simulated':'neutral');
+      if($('distanceCalibrationStatus') && !state.distanceCalibrationCapture) $('distanceCalibrationStatus').textContent=cal?`Reference saved at ${Number(cal.referenceDistance).toFixed(1)} m. Keep the same source, sound and playback volume for subsequent estimates.`:'Distance is unavailable until a reference sound is calibrated. Use the same sound source and volume for best results.';
+      if($('resetDistanceCalibrationBtn')) $('resetDistanceCalibrationBtn').disabled=!cal;
+      if($('soundRadarDistance') && !state.acousticEvents.length) $('soundRadarDistance').textContent=cal?'READY':'UNCALIBRATED';
+    }
+    function finishDistanceCalibration() {
+      const capture=state.distanceCalibrationCapture; if(!capture) return;
+      state.distanceCalibrationCapture=null; clearTimeout(state.distanceCalibrationTimer); state.distanceCalibrationTimer=null;
+      const average=capture.frames?capture.sum/capture.frames:0;
+      if(capture.frames<12 || average<0.00005) {
+        $('distanceCalibrationStatus').textContent='Not enough reference sound was captured. Keep the sound steady and try again.';
+        updateDistanceCalibrationUI(); return;
+      }
+      state.distanceCalibration={referenceDistance:capture.distance,referenceRms:average,createdAt:Date.now(),channelCount:state.channelCount};
+      try { localStorage.setItem(DISTANCE_CALIBRATION_KEY,JSON.stringify(state.distanceCalibration)); } catch(_){}
+      $('distanceCalibrationStatus').textContent=`Reference captured at ${capture.distance.toFixed(1)} m. Distance pings are now enabled. Keep the same sound source and playback volume for useful estimates.`;
+      logEvent('Acoustic distance reference calibrated',`Reference sound at ${capture.distance.toFixed(1)} m · relative RMS baseline saved locally`);
+      updateDistanceCalibrationUI(); updateAcousticRadar();
+    }
+    function startDistanceCalibration() {
+      if(!state.micOn || state.mode!=='live') { toast('Start the live microphone before distance calibration.'); return; }
+      const distance=Number($('referenceDistanceInput')?.value);
+      if(!Number.isFinite(distance)||distance<0.5||distance>10) { toast('Enter a reference distance between 0.5 and 10 metres.'); return; }
+      if(state.distanceCalibrationCapture) return;
+      state.distanceCalibrationCapture={distance,sum:0,frames:0,start:Date.now()};
+      $('distanceCalibrationStatus').textContent='CAPTURING REFERENCE · Play the same steady reference sound from the same speaker at the entered distance for 3 seconds…';
+      state.distanceCalibrationTimer=setTimeout(finishDistanceCalibration,3000);
+    }
+    function resetDistanceCalibration() {
+      state.distanceCalibration=null; state.distanceCalibrationCapture=null;
+      if(state.distanceCalibrationTimer) clearTimeout(state.distanceCalibrationTimer); state.distanceCalibrationTimer=null;
+      try { localStorage.removeItem(DISTANCE_CALIBRATION_KEY); } catch(_){}
+      updateDistanceCalibrationUI(); updateAcousticRadar();
+      logEvent('Acoustic distance calibration reset','Saved reference sound level removed.');
+    }
+    function addAcousticEvent(level,rawRms) {
+      const stamp=Date.now();
+      const item={id:`${stamp}-${Math.random().toString(36).slice(2,7)}`,timestamp:stamp,lastActiveAt:stamp,level:Math.max(0,Math.min(100,Math.round(level))),peakLevel:Math.max(0,Math.min(100,Math.round(level))),category:'unknown',score:0,label:'Analyzing sound…',direction:state.micEstimatedDirection||null,distanceM:estimateDistanceMeters(rawRms),rawRms:Number(rawRms)||0};
+      state.acousticEvents.unshift(item); state.acousticEvents=state.acousticEvents.slice(0,20); state.lastAcousticEventId=item.id;
+      renderAcousticEvents(); renderAcousticBlips();
+      return item;
+    }
+    function updateLatestAcousticEvent(category,score,label) {
+      const item=state.acousticEvents.find(event=>event.id===state.lastAcousticEventId);
+      if(!item||Date.now()-(item.lastActiveAt||item.timestamp)>6500) return;
+      item.category=category; item.score=score; item.label=label;
+      renderAcousticEvents(); renderAcousticBlips();
+    }
+    function renderAcousticEvents() {
+      const list=$('acousticEventList'); if(!list) return;
+      $('acousticHistoryCount').textContent=`${state.acousticEvents.length} THIS SESSION`;
+      if(!state.acousticEvents.length) { list.innerHTML='<div class="acoustic-empty">No sound events yet. Start monitoring to build a temporary session history.</div>'; return; }
+      list.innerHTML='';
+      const icons={unknown:'?',speech:'S',impact:'!',vehicle:'V',alarm:'A'};
+      const labels={unknown:'Unknown sound',speech:'Speech',impact:'Impact',vehicle:'Vehicle',alarm:'Alarm / siren'};
+      state.acousticEvents.slice(0,8).forEach(event=>{
+        const row=document.createElement('div'); row.className='acoustic-event';
+        const icon=document.createElement('div'); icon.className='acoustic-event-icon '+event.category; icon.textContent=icons[event.category]||'?';
+        const copy=document.createElement('div'); const name=document.createElement('div'); name.className='acoustic-event-name'; name.textContent=labels[event.category]||'Unknown sound';
+        const detail=document.createElement('div'); detail.className='acoustic-event-detail'; detail.textContent=`${event.category==='unknown'?'Unclassified':event.label} · ${event.direction?event.direction.toUpperCase():'bearing ?'} · ${event.distanceM==null?'range ?':event.distanceM.toFixed(1)+' m est.'}`;
+        copy.append(name,detail);
+        const meta=document.createElement('div'); meta.className='acoustic-event-meta'; meta.textContent=`${event.peakLevel||event.level}% · ${new Date(event.timestamp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
+        row.append(icon,copy,meta); list.appendChild(row);
+      });
+    }
+    function renderAcousticBlips() {
+      const group=$('soundRadarBlips'); if(!group) return;
+      const now=Date.now();
+      const active=state.acousticEvents.filter(event=>now-(event.lastActiveAt||event.timestamp)<ACOUSTIC_MARKER_TTL).slice(0,12);
+      group.innerHTML='';
+      active.forEach((event,index)=>{
+        const age=Math.max(0,now-(event.lastActiveAt||event.timestamp)); const opacity=Math.max(.08,1-age/ACOUSTIC_MARKER_TTL);
+        const bearingMap={front:0,right:90,back:180,left:270};
+        const bearing=event.direction && bearingMap[event.direction]!==undefined?bearingMap[event.direction]:0;
+        const rad=(bearing-90)*Math.PI/180;
+        const radius=event.distanceM==null?120:Math.max(6,Math.min(120,(event.distanceM/10)*120));
+        const x=160+radius*Math.cos(rad),y=160+radius*Math.sin(rad);
+        const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        circle.setAttribute('cx',x.toFixed(1)); circle.setAttribute('cy',y.toFixed(1)); circle.setAttribute('r',(3.5+(event.peakLevel||event.level)*.105).toFixed(1));
+        circle.setAttribute('class','radar-blip '+event.category+(event.direction?'':' bearing-unknown')); circle.setAttribute('opacity',opacity.toFixed(2));
+        const title=document.createElementNS('http://www.w3.org/2000/svg','title'); title.textContent=`${event.category==='unknown'?'Sound':event.category} · ${event.direction||'bearing unknown'} · ${event.distanceM==null?'distance uncalibrated':event.distanceM.toFixed(1)+' metres estimated'} · relative level ${event.level}%`;
+        circle.appendChild(title); group.appendChild(circle);
+      });
+    }
+    function updateAcousticRadar() {
+      if (!$('soundRadar')) return;
+      const radar=$('soundRadar');
+      if (state.mode==='hardware') {
+        radar.classList.remove('running');
+        $('acousticRadarTag').textContent='NOT CONFIGURED'; $('acousticRadarTag').className='tag neutral';
+        $('soundRadarMode').textContent='NO HARDWARE INPUT'; $('soundRadarBearing').textContent='UNAVAILABLE';
+        $('soundRadarStrength').innerHTML='—'; $('soundRadarDirection').textContent='UNAVAILABLE'; $('soundRadarDistance').textContent='—';
+        $('acousticRadarNote').textContent='Hardware integration is not configured. No live sensor bearing is available.';
+        return;
+      }
+      const detected=state.mode==='live'?!!state.micDetected:!!state.simulatedSound||!!state.direction;
+      const strength=state.mode==='live'?state.micLevel:(state.direction?state.directionIntensity:state.micLevel);
+      const mono=state.mode==='live'&&state.channelCount===1;
+      radar.classList.toggle('running',state.micOn||state.mode==='simulation');
+      $('soundRadarStrength').innerHTML=`${Math.round(strength)}<span class="stat-unit">%</span>`;
+      const latestEvent=state.acousticEvents[0]; $('soundRadarDistance').textContent=latestEvent?.distanceM!=null?`${latestEvent.distanceM.toFixed(1)} m`:'UNCALIBRATED';
+      $('soundRadarMode').textContent=state.micOn?'CONTINUOUS SWEEP · LIVE AUDIO':state.mode==='simulation'?'SIMULATION MODE':'START MICROPHONE';
+      $('soundRadarBearing').textContent=state.micEstimatedDirection?`${state.micEstimatedDirection.toUpperCase()} · CALIBRATED GUESTIMATE`:mono?'STEREO UNAVAILABLE':'BEARING UNCERTAIN';
+      $('soundRadarDirection').textContent=state.micEstimatedDirection?state.micEstimatedDirection.toUpperCase():mono?'NO STEREO':'UNKNOWN';
+      $('acousticRadarTag').textContent=state.micOn?(state.classifierReady?'AI CLASSIFIER READY':state.classifierLoading?'LOADING AI MODEL':'MONITORING'):state.mode==='simulation'?'SIMULATION':'WAITING FOR MIC';
+      $('acousticRadarTag').className='tag '+(state.classifierReady?'simulated':'neutral');
+      if(mono) $('acousticRadarNote').textContent='This browser exposed mono audio, so left/right bearing is unavailable. Pings can show calibrated same-source distance only; try a browser/input that exposes separate stereo channels for directional estimates.';
+      else $('acousticRadarNote').textContent='Pings use calibrated, same-source relative-level distance estimates and calibrated multi-channel bearing. Use the same reference sound/source and volume. Reflections, gain control and other sources can make estimates inaccurate.';
+      if(detected && !state.acousticEvents.length && state.mode==='simulation') $('soundRadarMode').textContent='SIMULATED SOUND ACTIVITY';
+    }
+    function estimateDirection(levels) {
+      if (!levels || levels.length<2 || state.calibrationChannelCount!==state.channelCount) return null;
+      const vector=normalizedVector(levels);
+      if (!vector.some(v=>v>0)) return null;
+      const ranked=DIRECTIONS.filter(d=>Array.isArray(state.calibrationProfiles[d]) && state.calibrationProfiles[d].length===vector.length)
+        .map(dir=>({dir,score:cosineSimilarity(vector,state.calibrationProfiles[dir])}))
+        .sort((a,b)=>b.score-a.score);
+      if(ranked.length<4) return null;
+      const margin=ranked[0].score-ranked[1].score;
+      // Only display a direction when the calibrated channel pattern has a meaningful lead.
+      if(ranked[0].score<0.72 || margin<0.035) return {direction:null,confidence:Math.max(0,margin)};
+      return {direction:ranked[0].dir,confidence:margin};
+    }
+    function finishCalibration() {
+      const capture=state.calibrationCapture;
+      if(!capture) return;
+      state.calibrationCapture=null; clearTimeout(state.calibrationTimer); state.calibrationTimer=null;
+      if(capture.frames<4) {
+        $('calibrationStatus').className='calibration-status'; $('calibrationStatus').textContent='Not enough clear sound was captured. Try again and make several short claps during the capture.';
+        updateCalibrationUI(); return;
+      }
+      const averages=capture.sums.map(v=>v/capture.frames);
+      const profile=normalizedVector(averages);
+      if(!profile.some(v=>v>0)) {
+        $('calibrationStatus').className='calibration-status'; $('calibrationStatus').textContent='No usable sound pattern was captured. Try again.';
+        updateCalibrationUI(); return;
+      }
+      if(state.calibrationChannelCount && state.calibrationChannelCount!==state.channelCount) state.calibrationProfiles={};
+      state.calibrationChannelCount=state.channelCount;
+      state.calibrationProfiles[capture.direction]=profile;
+      saveCalibration();
+      const count=Object.keys(state.calibrationProfiles).length;
+      $('calibrationStatus').className='calibration-status';
+      $('calibrationStatus').textContent=`${capture.direction.toUpperCase()} profile saved (${count}/4 directions). Keep the phone in the same position for all four captures.`;
+      logEvent(`Acoustic ${capture.direction.toUpperCase()} calibration saved`,`${state.channelCount} browser-exposed audio channels · relative channel profile only`);
+      updateCalibrationUI();
+    }
+    function startCalibration(direction) {
+      if(!state.micOn || state.mode!=='live') { toast('Start the live microphone before calibration.'); return; }
+      if(state.channelCount<2) { toast('The browser exposes only one audio channel. Directional calibration needs multiple separate channels.'); return; }
+      if(!DIRECTIONS.includes(direction)) return;
+      if(state.calibrationCapture) return;
+      state.calibrationCapture={direction,sums:new Array(state.channelCount).fill(0),frames:0,start:Date.now()};
+      $('calibrationStatus').className='calibration-status recording';
+      $('calibrationStatus').textContent=`CAPTURING ${direction.toUpperCase()} · Play the same steady reference sound from the ${direction} side for about 2 seconds. Keep its volume fixed.`;
+      updateCalibrationUI();
+      state.calibrationTimer=setTimeout(finishCalibration,2200);
+    }
+    function resetCalibration() {
+      state.calibrationProfiles={}; state.calibrationChannelCount=0;
+      try { localStorage.removeItem(CALIBRATION_KEY); } catch (_) {}
+      state.micEstimatedDirection=null; state.bearingDegrees=null;
+      $('calibrationStatus').className='calibration-status'; $('calibrationStatus').textContent='Calibration cleared. Start the microphone and replay the same reference sound from each direction.';
+      updateCalibrationUI(); updateDirections(); updateAcousticRadar();
+      logEvent('Acoustic radar calibration reset','Saved direction profiles removed.');
+    }
+
+    function normalizeHeadingDelta(current, baseline) {
+      let delta=(current-baseline+540)%360-180;
+      return delta;
+    }
+    function updatePanControls() {
+      const mono=state.channelCount===1 && state.mode==='live';
+      if($('enableHeadingBtn')) $('enableHeadingBtn').disabled=!mono || !state.micOn || state.headingEnabled;
+      if($('startPanSweepBtn')) $('startPanSweepBtn').disabled=!mono || !state.micOn || !state.headingEnabled || !Number.isFinite(state.currentHeading) || state.panScanActive;
+      if($('finishPanSweepBtn')) $('finishPanSweepBtn').disabled=!state.panScanActive;
+      if($('headingSensorTag')) {
+        $('headingSensorTag').textContent=state.headingAvailable?'ORIENTATION READY':state.headingEnabled?'WAITING FOR SENSOR':'ORIENTATION OFF';
+        $('headingSensorTag').className='tag '+(state.headingAvailable?'simulated':'neutral');
+      }
+      if($('headingSensorStatus')) $('headingSensorStatus').textContent=state.headingAvailable?'READY':state.headingEnabled?'WAITING':'NOT ENABLED';
+      if($('frontReferenceValue')) $('frontReferenceValue').textContent=state.panScanActive?'LOCKED FOR SWEEP':state.panEstimateValid?'CALIBRATED':'SET ON START';
+    }
+    function handleDeviceOrientation(event) {
+      let heading=null;
+      if(Number.isFinite(event.webkitCompassHeading)) heading=event.webkitCompassHeading;
+      else if(Number.isFinite(event.alpha)) heading=(360-event.alpha+360)%360;
+      if(!Number.isFinite(heading)) return;
+      state.currentHeading=heading; state.headingAvailable=true; state.headingTimestamp=Date.now();
+      updatePanControls();
+    }
+    async function enableHeadingSensor() {
+      if(state.headingEnabled) return;
+      if(!('DeviceOrientationEvent' in window)) {
+        $('monoPanScanStatus').textContent='This browser does not expose device orientation. Mono sound activity will still work, but a left/right scan is unavailable.';
+        toast('Phone orientation is unavailable in this browser.'); return;
+      }
+      try {
+        const Orientation=window.DeviceOrientationEvent;
+        if(typeof Orientation.requestPermission==='function') {
+          let permission;
+          try { permission=await Orientation.requestPermission(false); }
+          catch (_) { permission=await Orientation.requestPermission(); }
+          if(permission!=='granted') throw new Error('Orientation permission was not granted.');
+        }
+        window.addEventListener('deviceorientation',handleDeviceOrientation,true);
+        state.headingEnabled=true;
+        $('monoPanScanStatus').textContent='Orientation enabled. Hold the phone in its intended forward-facing position, then start a left-right sweep.';
+        updatePanControls();
+        setTimeout(()=>{
+          if(!state.headingAvailable) {
+            $('monoPanScanStatus').textContent='No orientation readings received yet. Check browser sensor permissions, then try again.';
+            updatePanControls();
+          }
+        },2200);
+        logEvent('Phone orientation enabled','Relative device heading is used only during manual mono intensity scans.');
+      } catch(error) {
+        $('monoPanScanStatus').textContent=error?.message||'Could not enable phone orientation.';
+        toast(error?.message||'Could not enable phone orientation.');
+      }
+    }
+    function startMonoPanSweep() {
+      if(!state.micOn||state.mode!=='live'||state.channelCount!==1) { toast('Start the live mono microphone first.'); return; }
+      if(!state.headingEnabled||!Number.isFinite(state.currentHeading)) { toast('Enable phone orientation first.'); return; }
+      state.panScanActive=true;
+      state.panScanBaseline=state.currentHeading;
+      state.panScanBins=Array.from({length:37},()=>({sum:0,count:0,peak:0}));
+      state.panLiveAngle=0; state.panEstimateValid=false; state.panEstimateDirection=null; state.panEstimateConfidence=0;
+      state.panEstimateAngle=0;
+      $('monoPanScanStatus').className='calibration-status recording';
+      $('monoPanScanStatus').textContent='SCANNING · Slowly rotate the phone LEFT, through FRONT, then RIGHT while the sound remains active. Tap FINISH when done.';
+      $('monoPanResult').textContent='SCANNING…';
+      $('panTrack').classList.add('scanning');
+      updatePanControls(); updatePanUI(); updateAcousticRadar();
+      logEvent('Mono intensity sweep started','Current phone heading locked as FRONT. Rotate left-to-right while sound is active.');
+    }
+    function sampleMonoPanSweep(relative) {
+      if(!state.panScanActive||!Number.isFinite(state.currentHeading)||!Number.isFinite(state.panScanBaseline)) return;
+      const angle=normalizeHeadingDelta(state.currentHeading,state.panScanBaseline);
+      if(Math.abs(angle)>90) return;
+      if(relative<Math.max(8,state.sensitivity*.65)) return;
+      const index=Math.max(0,Math.min(36,Math.round((angle+90)/5)));
+      const bin=state.panScanBins[index];
+      bin.sum+=relative; bin.count++; bin.peak=Math.max(bin.peak,relative);
+      const avg=bin.sum/bin.count;
+      if(avg>0) {
+        let strongest=-1, strongestIndex=18;
+        state.panScanBins.forEach((sample,i)=>{ if(sample.count>=1) { const sampleAvg=sample.sum/sample.count; if(sampleAvg>strongest) { strongest=sampleAvg; strongestIndex=i; } } });
+        state.panLiveAngle=strongestIndex*5-90;
+      }
+      if(Date.now()-state.lastPanUiAt>130) { state.lastPanUiAt=Date.now(); updatePanUI(); updateAcousticRadar(); }
+    }
+    function finishMonoPanSweep() {
+      if(!state.panScanActive) return;
+      state.panScanActive=false;
+      $('panTrack').classList.remove('scanning');
+      const bins=state.panScanBins.map((bin,index)=>({angle:index*5-90,avg:bin.count?bin.sum/bin.count:0,count:bin.count,peak:bin.peak})).filter(bin=>bin.count>=2);
+      if(bins.length<3) {
+        state.panEstimateValid=false; state.panEstimateDirection=null;
+        $('monoPanScanStatus').className='calibration-status';
+        $('monoPanScanStatus').textContent='Not enough usable sound was captured across the sweep. Keep a steady sound active and repeat the scan, rotating slowly through left, front, and right.';
+        $('monoPanResult').textContent='NO ESTIMATE';
+        logEvent('Mono pan scan incomplete','Not enough sound samples while the phone was rotating.','warn');
+      } else {
+        const sectorBest={left:null,front:null,right:null};
+        bins.forEach(bin=>{
+          const sector=bin.angle < -15 ? 'left' : bin.angle > 15 ? 'right' : 'front';
+          if(!sectorBest[sector]||bin.avg>sectorBest[sector].avg) sectorBest[sector]=bin;
+        });
+        const ranked=Object.entries(sectorBest).filter(([,v])=>v).sort((a,b)=>b[1].avg-a[1].avg);
+        const best=ranked[0], second=ranked[1];
+        const margin=second?best[1].avg-second[1].avg:0;
+        state.panEstimateConfidence=Math.max(0,margin);
+        if(!best||margin<2.5) {
+          state.panEstimateValid=false; state.panEstimateDirection=null;
+          $('monoPanResult').textContent='CENTER / UNCERTAIN';
+          $('monoPanScanStatus').className='calibration-status';
+          $('monoPanScanStatus').textContent='The left/right intensity difference was too small to separate reliably. The result is inconclusive; try again with a clearer, steady sound source.';
+          logEvent('Mono pan scan inconclusive','Intensity peaks did not clearly separate LEFT, FRONT, and RIGHT.','warn');
+        } else {
+          state.panEstimateDirection=best[0]; state.panEstimateAngle=best[1].angle; state.panEstimateValid=true;
+          const deg=Math.round(Math.abs(state.panEstimateAngle));
+          $('monoPanResult').textContent=`${best[0].toUpperCase()} · ${deg}°`;
+          $('monoPanScanStatus').className='calibration-status';
+          $('monoPanScanStatus').textContent=`Intensity peak: ${best[0].toUpperCase()} of the FRONT reference (about ${deg}°). This is an experimental scan estimate, not true stereo localization.`;
+          logEvent(`Mono pan estimate: ${best[0].toUpperCase()}`,`Strongest relative microphone intensity during manual sweep · approx ${deg}° from FRONT · experimental only.`,'normal','mono-pan-result');
+        }
+      }
+      updatePanControls(); updatePanUI(); updateDirections(); updateAcousticRadar();
+    }
+    function resetMonoPanEstimate() {
+      state.panScanActive=false; state.panEstimateValid=false; state.panEstimateDirection=null; state.panEstimateAngle=0; state.panLiveAngle=0; state.panEstimateConfidence=0;
+      state.panScanBins=[]; $('panTrack').classList.remove('scanning');
+      $('monoPanResult').textContent='CENTER · FRONT REF';
+      $('monoPanScanStatus').className='calibration-status';
+      $('monoPanScanStatus').textContent='Pan estimate cleared. Start a new sweep while a steady sound is active.';
+      updatePanControls(); updatePanUI(); updateDirections(); updateAcousticRadar();
+      logEvent('Mono pan estimate reset','Previous left/right intensity scan removed.');
+    }
+    function updatePanUI() {
+      if(!$('monoPanPanel')) return;
+      const mono=state.mode==='live'&&state.channelCount===1;
+      $('monoPanPanel').classList.toggle('hidden',!mono);
+      let angle=state.panScanActive?state.panLiveAngle:(state.panEstimateValid?state.panEstimateAngle:0);
+      const percent=Math.max(0,Math.min(100,50+(angle/90)*50));
+      $('panMarker').style.left=percent+'%';
+      $('panTrack').classList.toggle('scanning',state.panScanActive);
+      if(state.panScanActive) $('monoPanResult').textContent='SCANNING…';
+      else if(state.panEstimateValid) $('monoPanResult').textContent=`${state.panEstimateDirection.toUpperCase()} · ${Math.round(Math.abs(state.panEstimateAngle))}°`;
+      else $('monoPanResult').textContent='CENTER · FRONT REF';
+      if(mono && state.panScanActive) $('monoPanLiveNote').textContent='Live sweep: the marker follows the strongest intensity bin seen so far. Keep rotating slowly; do not move the phone away from its position.';
+      else if(mono && state.panEstimateValid) $('monoPanLiveNote').textContent='Result is based on intensity recorded while the phone was turned. It is an experimental bearing hint, not a calibrated direction sensor.';
+      else if(mono) $('monoPanLiveNote').textContent='Mono mic = one intensity value, not stereo panning. Turn the phone through a short left-to-right sweep to compare signal strength against its facing angle.';
+      updatePanControls();
+    }
+
+    function nowTime() { return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
+    function logEvent(title, detail='', type='normal', key=null) {
+      const timestamp = Date.now();
+      if (key && state.lastLog[key] && timestamp - state.lastLog[key] < 1800) return;
+      if (key) state.lastLog[key] = timestamp;
+      const item = {title, detail, type, timestamp};
+      state.events.unshift(item);
+      state.events = state.events.slice(0, 100);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.events)); } catch (_) {}
+      renderActivity();
+    }
+    function loadEvents() {
+      try { const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); if(Array.isArray(saved)) state.events=saved.filter(x=>x&&typeof x.title==='string').slice(0,100); } catch (_) { state.events=[]; }
+      renderActivity();
+    }
+    function renderActivity() {
+      $('activityCount').textContent = `${state.events.length} event${state.events.length===1?'':'s'} recorded on this device`;
+      const list=$('activityList');
+      if (!state.events.length) { list.innerHTML='<div class="empty-state">No activity yet.<br>Start the microphone or run a simulation to create events.</div>'; return; }
+      list.innerHTML='';
+      for (const e of state.events) {
+        const row=document.createElement('div'); row.className='activity-item';
+        const icon=document.createElement('div'); icon.className='event-icon '+(e.type==='sim'?'sim':e.type==='warn'?'warn':''); icon.textContent=e.type==='sim'?'◇':e.type==='warn'?'!':'•';
+        const copy=document.createElement('div'); const title=document.createElement('div'); title.className='event-title'; title.textContent=e.title;
+        const detail=document.createElement('div'); detail.className='event-detail'; detail.textContent=e.detail||''; copy.append(title,detail);
+        const time=document.createElement('div'); time.className='event-time'; time.textContent=new Date(e.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+        row.append(icon,copy,time); list.appendChild(row);
+      }
+    }
+    function toast(message) { const t=$('toast'); t.textContent=message; t.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>t.classList.remove('show'),2400); }
+    function setTab(tab) {
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+      $(`${tab}Screen`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+      window.scrollTo({top:0,behavior:'smooth'});    }
+    function setMode(mode) {
+      if (!['live','simulation','hardware'].includes(mode)) mode='live';
+      if (mode!=='live' && state.micOn) stopMicrophone('Microphone stopped because a non-live mode was selected.');
+      state.mode=mode; state.micEstimatedDirection=null; $('modeSelect').value=mode;
+      const chip=$('modeChip'); chip.className='mode-chip '+(mode==='live'?'live':mode==='simulation'?'sim':'hardware');
+      $('modeChipText').textContent=mode==='live'?'LIVE + SIM':mode==='simulation'?'FULL SIM':'HARDWARE N/C';
+      $('micButtons').classList.toggle('hidden',mode==='hardware');
+      $('audioPanel').classList.toggle('hidden',mode==='hardware');
+      $('directionSettings').classList.toggle('hidden',mode==='hardware');
+      $('fullSimSettings').classList.toggle('hidden',mode!=='simulation');
+      $('simulationSettings').classList.toggle('hidden',mode==='hardware');
+      $('radarTag').textContent=mode==='hardware'?'NOT CONFIGURED':'SIMULATED';
+      $('radarTag').className='tag '+(mode==='hardware'?'neutral':'simulated');
+      $('micTag').textContent=mode==='simulation'?'SIMULATED':state.micOn?'MIC ON':'MIC OFF';
+      $('micTag').className='tag '+(mode==='simulation'?'simulated':'');
+      if (mode==='simulation') { $('audioState').textContent='SIMULATION READY'; $('startMicBtn').disabled=true; $('startMicBtn').textContent='MIC NOT USED IN FULL SIM'; }
+      else { $('startMicBtn').disabled=state.micOn; $('startMicBtn').textContent='START MICROPHONE'; $('audioState').textContent=state.micOn?'LISTENING':'NOT LISTENING'; }
+      if (mode==='hardware') {
+        $('systemStatus').textContent='HARDWARE NOT CONNECTED'; $('systemDescription').textContent='Hardware integration is a placeholder. No sensor readings are available.';
+        $('statusBanner').classList.add('hardware-state'); $('micSensorValue').textContent='—'; $('lastLidarReading').textContent='—'; $('lidarSensorValue').textContent='NOT CONFIGURED'; $('directionSensorValue').textContent='NOT CONFIGURED';
+        $('distanceValue').innerHTML='— <span class="stat-unit">cm</span>'; $('obstacleStatus').textContent='UNAVAILABLE'; $('radarReadingCaption').textContent='NO HARDWARE DATA'; $('radarObstacle').classList.add('none');
+        $('directionTag').textContent='NOT CONFIGURED'; $('directionTag').className='tag neutral'; $('directionNote').textContent='Connect a future HardwareProvider to display sensor data.';
+      } else {
+        $('statusBanner').classList.remove('hardware-state'); $('lidarSensorValue').textContent='SIMULATED'; $('directionSensorValue').textContent='SIMULATED';
+        $('micSensorValue').textContent=mode==='simulation'?'SIMULATED':state.micOn?'LISTENING':'OFF';
+        updateRadar(); updateDirections(); updateStatus(); updateAcousticRadar();
+      }
+      updateAcousticRadar(); updateCalibrationUI(); updatePanUI(); updatePanControls(); updateSoundAlert();
+      startAutoSimulation();
+      logEvent('Operating mode changed', mode==='live'?'Live phone microphone + simulated sensors':mode==='simulation'?'All sensor inputs simulated':'Hardware integration placeholder', mode==='hardware'?'warn':'normal');
+    }
+    function updateSoundAlert() {
+      const active=(state.mode==='live'&&state.micDetected)||(state.mode==='simulation'&&state.simulatedSound);
+      const banner=$('soundAlertBanner');
+      if(!banner) return;
+      banner.classList.toggle('hidden',!active);
+      banner.classList.toggle('active',active);
+      if(!active) return;
+      $('soundAlertTitle').textContent=state.micLevel>=Math.max(60,state.sensitivity+30)?'HIGH SOUND DETECTED':'SOUND DETECTED';
+      $('soundAlertLevel').textContent=Math.round(state.micLevel);
+      $('soundAlertDetail').textContent=state.mode==='simulation'?'SIMULATED SOUND EVENT · NOT A LIVE SENSOR READING':state.channelCount===1?(state.panEstimateValid?`MONO MIC · PAN ESTIMATE ${state.panEstimateDirection.toUpperCase()}`:'MONO MIC · FRONT REFERENCE · LEFT / RIGHT REQUIRES A SWEEP'):'LIVE MICROPHONE · RELATIVE SIGNAL THRESHOLD EXCEEDED';
+    }
+    function updateStatus() {
+      if (state.mode==='hardware') return;
+      const banner=$('statusBanner');
+      banner.classList.toggle('detected',state.micDetected || state.simulatedSound);
+      if (state.micDetected || state.simulatedSound) {
+        $('systemStatus').textContent='SOUND DETECTED';
+        $('systemDescription').textContent=state.mode==='simulation'?'Simulated sound event is active. Direction is shown separately.':'Phone microphone detected an elevated relative sound level.';
+      } else if (state.mode==='simulation') {
+        $('systemStatus').textContent='SIMULATION'; $('systemDescription').textContent='Sensor outputs are virtual. Trigger a sound or direction event to demonstrate.';
+      } else if (state.micOn) {
+        $('systemStatus').textContent='LISTENING'; $('systemDescription').textContent='Microphone is active. Direction remains unknown unless separately simulated.';
+      } else {
+        $('systemStatus').textContent='READY'; $('systemDescription').textContent='Start the microphone to monitor environmental sound.';
+      }
+      $('micSensorValue').textContent=state.mode==='simulation'?'SIMULATED':state.micOn?'LISTENING':'OFF';
+      updateSoundAlert();
+    }
+    function updateRadar() {
+      if (state.mode==='hardware') return;
+      state.lastDistanceAt=Date.now();
+      $('lastLidarReading').textContent=new Date(state.lastDistanceAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      const d=state.distance, visible=state.obstacle;
+      $('distanceValue').innerHTML=visible?`${d} <span class="stat-unit">cm</span>`:'— <span class="stat-unit">cm</span>';
+      $('obstacleStatus').textContent=visible?(d<80?'NEARBY':'DETECTED'):'CLEAR';
+      $('obstacleStatus').style.color=visible?'var(--amber)':'var(--green)';
+      $('radarReadingCaption').textContent=visible?`OBSTACLE · ${d} CM`:'NO OBSTACLE';
+      const y=215-(Math.min(350,Math.max(20,d))/350)*165;
+      const dot=$('radarObstacle'); dot.setAttribute('cy',String(y)); dot.classList.toggle('none',!visible);
+      $('lidarSensorValue').textContent=visible?`${d} <small>cm · SIM</small>`:'CLEAR';
+      $('lidarSensorSub').textContent='Simulated forward-axis measurement';
+    }
+    function updateDirections() {
+      const mono=state.mode==='live'&&state.channelCount===1;
+      const estimated = state.mode==='live' && state.micDetected ? state.micEstimatedDirection : null;
+      const monoBearing=mono&&state.panEstimateValid?state.panEstimateDirection:null;
+      const displayed = state.direction || (mono?(monoBearing || (state.micOn?'front':null)):estimated);
+      const grid=$('directionPanel').querySelector('.direction-grid');
+      if(grid) grid.classList.toggle('mono-pan',mono);
+      const frontLabel=$('dir-front')?.querySelectorAll('span')[1];
+      if(frontLabel) frontLabel.textContent=mono?'FRONT MIC':'FRONT';
+      ['front','back','left','right'].forEach(dir=>{
+        $(`dir-${dir}`).classList.toggle('active',displayed===dir);
+        $(`read-${dir}`).textContent=displayed===dir?(state.direction?`${state.directionIntensity}%`:monoBearing?`${Math.round(state.micLevel)}%`:`${Math.round(state.micLevel)}%`):'';
+      });
+      if(mono && !state.direction) {
+        if(state.panScanActive) {
+          $('directionTag').textContent='SCANNING · INTENSITY'; $('directionTag').className='tag simulated';
+          $('directionNote').textContent='The phone is being rotated. The strongest relative level across the sweep will become the left/right estimate.';
+        } else if(state.panEstimateValid) {
+          $('directionTag').textContent=`PAN ESTIMATE · ${state.panEstimateDirection.toUpperCase()}`; $('directionTag').className='tag simulated';
+          $('directionNote').textContent=`Estimated from the strongest signal during a manual sweep (${Math.round(Math.abs(state.panEstimateAngle))}° from FRONT). Not true stereo localization.`;
+        } else if(state.micDetected) {
+          $('directionTag').textContent='MONO SOUND · PAN UNKNOWN'; $('directionTag').className='tag neutral';
+          $('directionNote').textContent="Sound is detected. FRONT marks the microphone's forward reference; use the manual intensity sweep for an experimental left/right hint.";
+        } else {
+          $('directionTag').textContent='MONO · FRONT REFERENCE'; $('directionTag').className='tag neutral';
+          $('directionNote').textContent='The phone microphone is the FRONT reference. Left/right is not available from a stationary mono signal; run an intensity sweep to estimate a side.';
+        }
+      } else if (state.mode==='live' && !state.direction && state.micDetected) {
+        if (estimated) {
+          $('directionTag').textContent=`GUESTIMATE · ${estimated.toUpperCase()}`; $('directionTag').className='tag simulated';
+          $('directionNote').textContent=`Estimated from calibrated ${state.channelCount}-channel browser audio. Direction is approximate and device-dependent.`;
+        } else if (state.channelCount<2) {
+          $('directionTag').textContent='MONO · NO BEARING'; $('directionTag').className='tag neutral';
+          $('directionNote').textContent='The browser exposes one audio channel. Sound activity is detected, but direction cannot be estimated from this stream.';
+        } else if (state.calibrationChannelCount!==state.channelCount || !DIRECTIONS.every(d=>Array.isArray(state.calibrationProfiles[d]))) {
+          $('directionTag').textContent='CALIBRATION NEEDED'; $('directionTag').className='tag neutral';
+          $('directionNote').textContent='Capture FRONT, RIGHT, BACK, and LEFT sound profiles in Settings to attempt a directional estimate.';
+        } else {
+          $('directionTag').textContent='ESTIMATE UNCERTAIN'; $('directionTag').className='tag neutral';
+          $('directionNote').textContent='The current channel pattern does not clearly match one calibrated direction.';
+        }
+      } else if (state.direction==='uncertain') {
+        $('directionTag').textContent='UNCERTAIN · SIM'; $('directionTag').className='tag simulated'; $('directionNote').textContent='Simulated channels are too close to distinguish a direction.';
+      } else if (state.direction) {
+        $('directionTag').textContent=state.direction.toUpperCase()+' · SIM'; $('directionTag').className='tag simulated';
+        $('directionNote').textContent=`${state.direction.toUpperCase()} channel active · ${state.directionIntensity}% simulated intensity.`;
+      } else if (state.mode==='simulation'||state.directionEnabled) {
+        $('directionTag').textContent='SIMULATION READY'; $('directionTag').className='tag simulated'; $('directionNote').textContent='Direction indicators are controlled by the independent simulator.';
+      } else {
+        $('directionTag').textContent='DIRECTION UNKNOWN'; $('directionTag').className='tag neutral';
+        $('directionNote').textContent=state.micOn?'Waiting for a qualifying sound; bearing depends on exposed channels and calibration.':'Start the microphone to analyze available audio channels.';
+      }
+      updatePanUI(); updateAcousticRadar();
+    }
+    function triggerDirection(direction) {
+      if (state.mode==='hardware') { toast('Hardware mode is not configured.'); return; }
+      if (state.mode==='live' && !state.directionEnabled) { toast('Enable direction simulation in Settings first.'); return; }
+      clearTimeout(state.directionTimeout); state.direction=direction; updateDirections(); updateAcousticRadar();
+      logEvent(direction==='uncertain'?'Simulated uncertain direction':`Simulated ${direction.toUpperCase()} direction`, `${state.directionIntensity}% simulated intensity · four-channel concept only`, 'sim');
+      state.directionTimeout=setTimeout(()=>{ state.direction=null; updateDirections(); updateAcousticRadar(); },2800);
+    }
+    function setObstacle(enabled,distance=state.distance,log=true) {
+      state.obstacle=!!enabled; state.distance=Math.min(350,Math.max(20,Number(distance)||145));
+      $('obstacleToggle').checked=state.obstacle; $('distanceSlider').value=state.distance; $('distanceSliderValue').textContent=state.distance;
+      updateRadar();
+      if(log) logEvent(state.obstacle?'Simulated obstacle detected':'Simulated area clear',state.obstacle?`Virtual forward distance: ${state.distance} cm`:'Virtual obstacle removed','sim');
+    }
+    function setLevel(level) {
+      state.micLevel=Math.round(Math.max(0,Math.min(100,level)));
+      $('audioPercent').textContent=state.micLevel; $('meterFill').style.width=state.micLevel+'%'; $('audioMeter').setAttribute('aria-valuenow',String(state.micLevel));
+      const threshold=state.sensitivity;
+      waveBars.forEach((bar,i)=>{
+        const modulation=Math.abs(Math.sin((Date.now()/190)+(i*.83)));
+        const h=state.micLevel<1?2:Math.max(3,Math.min(34,(state.micLevel/100)*(6+modulation*28)*(0.35+Math.sin(i*1.4+Date.now()/350)**2)));
+        bar.style.height=h+'px'; bar.style.background=state.micDetected?'rgba(255,191,105,.72)':'rgba(85,214,232,.42)';
+      });
+      $('audioState').textContent=state.simulatedSound?'SIMULATED EVENT':state.micDetected?'SOUND DETECTED':state.micOn?'MONITORING':'NOT LISTENING';
+      if (state.mode==='live') updateStatus();
+      else updateSoundAlert();
+      updateAcousticRadar();
+    }
+    function processLevel(raw, channelLevels=[]) {
+      state.currentRawRms=raw;
+      if(state.distanceCalibrationCapture && raw>0.00002) { state.distanceCalibrationCapture.sum+=raw; state.distanceCalibrationCapture.frames++; }
+      state.smoothLevel=state.smoothLevel*.82+raw*.18;
+      state.latestChannelRms=channelLevels.slice();
+      state.channelRms=channelLevels.map((v,i)=>state.channelRms[i]===undefined?v:state.channelRms[i]*.70+v*.30);
+      const relative=Math.min(100,Math.round(state.smoothLevel*360));
+      setLevel(relative); updateChannelStrip(state.channelRms);
+      if(state.calibrationCapture) {
+        const levels=state.latestChannelRms;
+        const peak=Math.max(0,...levels);
+        if(peak>0.0015) {
+          levels.forEach((v,i)=>state.calibrationCapture.sums[i]+=v);
+          state.calibrationCapture.frames++;
+        }
+      }
+      const threshold=state.sensitivity;
+      if (relative>=threshold) { state.aboveFrames++; state.belowFrames=0; }
+      else { state.belowFrames++; state.aboveFrames=0; }
+      if (!state.micDetected && state.aboveFrames>=4) {
+        state.micDetected=true;
+        const estimate=estimateDirection(state.channelRms);
+        state.micEstimatedDirection=estimate?.direction||null; state.directionConfidence=estimate?.confidence||0;
+        $('audioState').textContent='SOUND DETECTED'; updateStatus(); updateDirections();
+        logEvent('Sound detected','Phone microphone · relative signal exceeded the sensitivity threshold','normal','mic-start');
+        addAcousticEvent(relative,raw);
+        try { if(navigator.vibrate) navigator.vibrate([160,70,220]); } catch (_) {}
+        if(state.micEstimatedDirection && state.channelCount>1) logEvent(`Sound direction guestimate: ${state.micEstimatedDirection.toUpperCase()}`,`Calibrated ${state.channelCount}-channel audio pattern · approximate only`,'normal','mic-bearing');
+      } else if (state.micDetected && relative < threshold*.68 && state.belowFrames>=14) {
+        state.micDetected=false; state.micEstimatedDirection=null; state.directionConfidence=0; updateStatus(); updateDirections();
+        logEvent('Sound detection ended','Relative microphone signal returned below the release threshold','normal','mic-end');
+      } else if (state.micDetected) {
+        const activeEvent=state.acousticEvents.find(event=>event.id===state.lastAcousticEventId);
+        if(activeEvent) { activeEvent.lastActiveAt=Date.now(); activeEvent.level=relative; activeEvent.peakLevel=Math.max(activeEvent.peakLevel||0,relative); activeEvent.rawRms=raw; activeEvent.distanceM=estimateDistanceMeters(raw); activeEvent.direction=state.micEstimatedDirection||activeEvent.direction||null; }
+        const estimate=state.channelCount>1?estimateDirection(state.channelRms):null;
+        state.micEstimatedDirection=estimate?.direction||null; state.directionConfidence=estimate?.confidence||0;
+        updateDirections();
+      }
+      if(state.panScanActive && state.channelCount===1) sampleMonoPanSweep(relative);
+    }
+    async function startMicrophone() {
+      if (state.mode!=='live') { toast('Switch to Live microphone + simulated sensors first.'); return; }
+      if (!navigator.mediaDevices?.getUserMedia) { toast('Microphone access is unavailable. Use an HTTPS browser page.'); logEvent('Microphone unavailable','This browser or page context does not support microphone access.','warn'); return; }
+      $('startMicBtn').disabled=true; $('startMicBtn').textContent='REQUESTING PERMISSION…';
+      try {
+        const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:{ideal:2},echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+        const track=stream.getAudioTracks()[0];
+        const settings=track?.getSettings ? track.getSettings() : {};
+        const AudioCtx=window.AudioContext||window.webkitAudioContext;
+        if(!AudioCtx) throw new Error('Web Audio is not supported by this browser.');
+        let ctx; try { ctx=new AudioCtx({sampleRate:16000}); } catch(_) { ctx=new AudioCtx(); } if(ctx.state==='suspended') await ctx.resume();
+        const source=ctx.createMediaStreamSource(stream);
+        const requestedCount=Number(settings.channelCount)||1;
+        const channelCount=Math.max(1,Math.min(32,requestedCount));
+        const splitter=ctx.createChannelSplitter(channelCount); source.connect(splitter);
+        const analysers=[], buffers=[];
+        for(let i=0;i<channelCount;i++) {
+          const analyser=ctx.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=0;
+          splitter.connect(analyser,i,0); analysers.push(analyser); buffers.push(new Float32Array(analyser.fftSize));
+        }
+        state.micStream=stream; state.audioContext=ctx; state.analyser=analysers[0]||null;
+        state.channelAnalysers=analysers; state.channelBuffers=buffers; state.channelCount=channelCount;
+        state.channelRms=new Array(channelCount).fill(0); state.latestChannelRms=new Array(channelCount).fill(0);
+        state.trackSettings=settings; state.audioBuffer=null; state.micOn=true; state.smoothLevel=0;
+        state.aboveFrames=0; state.belowFrames=0; state.micDetected=false; state.micEstimatedDirection=null;
+        state.panScanActive=false; state.panEstimateValid=false; state.panEstimateDirection=null; state.panEstimateAngle=0; state.panScanBins=[];
+        if(state.calibrationChannelCount && state.calibrationChannelCount!==channelCount) {
+          state.calibrationProfiles={}; state.calibrationChannelCount=0;
+          try { localStorage.removeItem(CALIBRATION_KEY); } catch (_) {}
+        }
+        track?.addEventListener('ended',()=>{ if(state.micOn) stopMicrophone('Microphone input disconnected.'); });
+        $('micTag').textContent=`MIC ON · ${channelCount} CH`; $('micTag').className='tag'; $('settingsMicTag').textContent='LISTENING';
+        $('stopMicBtn').disabled=false; $('startMicBtn').textContent='MICROPHONE ACTIVE'; $('audioState').textContent='LISTENING';
+        const capability=settings.channelCount ? `${settings.channelCount} audio channel${settings.channelCount===1?'':'s'} delivered by browser.` : 'Browser did not report channel count; stereo direction cannot be assumed.';
+        $('channelCapabilityNote').textContent=capability+' The app requests stereo, but the browser/OS may still combine the phone microphones into mono before delivery.';
+        $('calibrationStatus').textContent=channelCount<2?'This browser exposed only one audio channel. Stereo left/right radar is unavailable in this browser session; try another browser or audio input that exposes separate channels.':'Keep the phone fixed and calibrate FRONT, RIGHT, BACK, and LEFT using the same reference sound from each side.';
+        if(channelCount===1) $('monoPanScanStatus').textContent='Only mono audio is exposed. This browser session cannot produce true left/right channel estimates. Distance calibration can still provide same-source range guesses.';
+        updateCalibrationUI(); updateChannelStrip(state.channelRms); updatePanUI();
+        logEvent('Microphone permission granted','Browser permission granted; audio is processed locally.');
+        logEvent('Microphone started',`Live phone microphone monitoring · ${channelCount} browser-exposed audio channel(s).`);
+        updateStatus(); updateAcousticRadar(); updateDirections(); updatePanControls();
+        const loop=()=>{
+          if(!state.micOn||!state.channelAnalysers.length) return;
+          const levels=[];
+          for(let i=0;i<state.channelAnalysers.length;i++) {
+            const analyser=state.channelAnalysers[i], buffer=state.channelBuffers[i];
+            analyser.getFloatTimeDomainData(buffer);
+            let sum=0; for(let j=0;j<buffer.length;j++) sum+=buffer[j]*buffer[j];
+            levels.push(Math.sqrt(sum/buffer.length));
+          }
+          const raw=Math.sqrt(levels.reduce((sum,v)=>sum+v*v,0)/Math.max(1,levels.length));
+          processLevel(raw,levels);
+          state.raf=requestAnimationFrame(loop);
+        };
+        state.acousticEvents=[]; state.lastAcousticEventId=null; renderAcousticEvents(); renderAcousticBlips(); updateDistanceCalibrationUI();
+        if(state.sweepTimer) clearInterval(state.sweepTimer);
+        state.sweepTimer=setInterval(renderAcousticBlips,250);
+        updateClassifierStatus(state.classifierReady?'ready':'loading',state.classifierReady?'YAMNet is ready for on-device audio classification.':'Preparing the on-device audio classifier…');
+        loop(); toast(channelCount<2?'Browser exposed mono only · stereo pings unavailable.':'Stereo-capable microphone stream active · '+channelCount+' channels exposed.');
+        loadAcousticClassifier().then(classifier=>{
+          if(!state.micOn||!classifier) return;
+          attachClassifierWorklet(stream,ctx).then(()=>updateClassifierStatus('ready','YAMNet is classifying approximately one-second audio windows on this phone. No raw audio is stored or uploaded.')).catch(error=>updateClassifierStatus('error','Sound-level monitoring remains active, but live classification could not start. '+(error?.message||'')));
+        });
+      } catch(err) {
+        $('startMicBtn').disabled=false; $('startMicBtn').textContent='START MICROPHONE';
+        const message=err?.name==='NotAllowedError'?'Microphone permission was denied. Allow access in your browser settings.':err?.name==='NotFoundError'?'No microphone device was found.':err?.message||'Unable to start microphone.';
+        logEvent('Microphone could not start',message,'warn'); toast(message);
+        $('micTag').textContent='MIC ERROR'; $('micTag').className='tag neutral'; $('settingsMicTag').textContent='ERROR';
+      }
+    }
+    function stopMicrophone(reason='Microphone stopped by user.') {
+      if(state.raf) cancelAnimationFrame(state.raf); state.raf=null;
+      if(state.calibrationTimer) clearTimeout(state.calibrationTimer); state.calibrationTimer=null;
+      if(state.distanceCalibrationTimer) clearTimeout(state.distanceCalibrationTimer); state.distanceCalibrationTimer=null;
+      if(state.distanceCalibrationCapture) { state.distanceCalibrationCapture=null; if($('distanceCalibrationStatus')) $('distanceCalibrationStatus').textContent='Reference capture cancelled because microphone monitoring stopped.'; }
+      if(state.micStream) state.micStream.getTracks().forEach(t=>t.stop()); state.micStream=null;
+      if(state.classifierNode) { try { state.classifierNode.port.onmessage=null; state.classifierNode.disconnect(); } catch(_){} } state.classifierNode=null;
+      if(state.classifierSource) { try { state.classifierSource.disconnect(); } catch(_){} } state.classifierSource=null;
+      if(state.classifierWorkletUrl) { try { URL.revokeObjectURL(state.classifierWorkletUrl); } catch(_){} } state.classifierWorkletUrl=null;
+      if(state.audioContext) { try { state.audioContext.close(); } catch(_){} } state.audioContext=null;
+      state.analyser=null; state.channelAnalysers=[]; state.channelBuffers=[];
+      if(state.sweepTimer) { clearInterval(state.sweepTimer); state.sweepTimer=setInterval(()=>{ renderAcousticBlips(); if(!state.micOn&&!state.acousticEvents.some(event=>Date.now()-event.timestamp<ACOUSTIC_MARKER_TTL)){clearInterval(state.sweepTimer);state.sweepTimer=null;} },250); }
+      if(state.classifierReady) updateClassifierStatus('ready','Monitoring stopped. This session’s temporary event history remains visible until the next monitoring session.');
+      if(state.calibrationCapture) { state.calibrationCapture=null; $('calibrationStatus').className='calibration-status'; $('calibrationStatus').textContent='Calibration stopped because microphone monitoring ended.'; }
+      if(state.panScanActive) { state.panScanActive=false; $('monoPanScanStatus').className='calibration-status'; $('monoPanScanStatus').textContent='Pan sweep stopped because microphone monitoring ended.'; }
+      $('panTrack').classList.remove('scanning');
+      const wasOn=state.micOn; state.micOn=false; state.micDetected=false; state.micEstimatedDirection=null; state.smoothLevel=0; state.aboveFrames=0; state.belowFrames=0;
+      state.channelRms=[]; state.latestChannelRms=[];
+      if($('startMicBtn')) { $('startMicBtn').disabled=state.mode!=='live'; $('startMicBtn').textContent='START MICROPHONE'; }
+      if($('stopMicBtn')) $('stopMicBtn').disabled=true;
+      $('micTag').textContent='MIC OFF'; $('micTag').className='tag neutral'; $('settingsMicTag').textContent='STOPPED';
+      $('audioState').textContent='NOT LISTENING'; setLevel(0); updateStatus(); updateDirections();
+      $('channelCapabilityNote').textContent='Microphone stopped. Start again to inspect available browser audio channels.';
+      updateCalibrationUI(); updateChannelStrip([]); updatePanUI(); updatePanControls();
+      if($('soundAlertBanner')) $('soundAlertBanner').classList.add('hidden');
+      if(wasOn) logEvent('Microphone stopped',reason);
+    }
+    function triggerSimulatedSound() {
+      if(state.mode!=='simulation') { toast('Switch to Full Simulation to use simulated microphone activity.'); return; }
+      clearTimeout(state.soundTimeout); state.simulatedSound=true; $('micTag').textContent='SIMULATED'; $('micTag').className='tag simulated';
+      let step=0; const interval=setInterval(()=>{step++;setLevel(12+Math.round(66*Math.abs(Math.sin(step*.7))));if(step>16)clearInterval(interval);},90);
+      updateStatus(); updateAcousticRadar(); logEvent('Simulated sound detected','Virtual audio event · no microphone input used','sim');
+      state.soundTimeout=setTimeout(()=>{state.simulatedSound=false;setLevel(0);updateStatus();updateAcousticRadar();logEvent('Simulated sound ended','Virtual sound activity ended','sim');},2300);
+    }
+    function startAutoSimulation() {
+      clearInterval(state.autoObstacleTimer); clearInterval(state.autoDirectionTimer); clearInterval(state.simAudioTimer);
+      if(state.mode!=='hardware' && state.autoObstacle) state.autoObstacleTimer=setInterval(()=>{ const next=Math.random()>.28; setObstacle(next,next?Math.round(35+Math.random()*290):state.distance,true); },6500);
+      if(state.mode!=='hardware' && state.autoDirection) state.autoDirectionTimer=setInterval(()=>{if(state.mode==='simulation'||state.directionEnabled){const dirs=['front','back','left','right'];triggerDirection(dirs[Math.floor(Math.random()*dirs.length)]);}},8200);
+      if(state.autoSound&&state.mode==='simulation') state.simAudioTimer=setInterval(()=>{if(Math.random()>.45)triggerSimulatedSound();},9000);
+    }
+    function runScenario(name) {
+      clearInterval(state.movingTimer); state.movingObstacle=false;
+      if(name==='clear') setObstacle(false,state.distance);
+      if(name==='near') setObstacle(true,45);
+      if(name==='medium') setObstacle(true,145);
+      if(name==='far') setObstacle(true,280);
+      if(name==='random') { const d=Math.round(20+Math.random()*330); setObstacle(Math.random()>.18,d); }
+      if(name==='moving') {
+        setObstacle(true,40); state.movingObstacle=true;
+        let dir=1; state.movingTimer=setInterval(()=>{let next=state.distance+dir*15;if(next>330||next<30)dir*=-1;setObstacle(true,next,false);},550);
+        logEvent('Simulated moving obstacle','Virtual distance changes over time along the forward sensor axis','sim');
+      }
+    }
+    function resetSimulation() {
+      clearInterval(state.movingTimer); state.movingObstacle=false;
+      state.autoObstacle=false; state.autoDirection=false; state.autoSound=false; state.directionEnabled=false; state.direction=null;
+      $('autoObstacleToggle').checked=false; $('autoDirectionToggle').checked=false; $('autoSoundToggle').checked=false; $('directionSimToggle').checked=false;
+      $('directionIntensitySlider').value=65; state.directionIntensity=65; $('directionIntensityValue').textContent='65';
+      setObstacle(true,145,false); setLevel(0); updateDirections(); startAutoSimulation();
+      logEvent('Simulation reset','Virtual sensors returned to default values','sim'); toast('Simulation reset.');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
+    $('startMicBtn').addEventListener('click',startMicrophone); $('stopMicBtn').addEventListener('click',()=>stopMicrophone());
+    document.querySelectorAll('[data-calibrate-dir]').forEach(btn=>btn.addEventListener('click',()=>startCalibration(btn.dataset.calibrateDir)));
+    $('resetAcousticCalibrationBtn').addEventListener('click',resetCalibration);
+    $('calibrateDistanceBtn').addEventListener('click',startDistanceCalibration);
+    $('resetDistanceCalibrationBtn').addEventListener('click',resetDistanceCalibration);
+    $('enableHeadingBtn').addEventListener('click',enableHeadingSensor);
+    $('startPanSweepBtn').addEventListener('click',startMonoPanSweep);
+    $('finishPanSweepBtn').addEventListener('click',finishMonoPanSweep);
+    $('resetMonoPanBtn').addEventListener('click',resetMonoPanEstimate);
+    $('modeSelect').addEventListener('change',e=>setMode(e.target.value));
+    $('sensitivitySlider').addEventListener('input',e=>{state.sensitivity=Number(e.target.value);$('sensitivityValue').textContent=state.sensitivity+'%';});
+    $('obstacleToggle').addEventListener('change',e=>setObstacle(e.target.checked,state.distance));
+    $('distanceSlider').addEventListener('input',e=>{state.distance=Number(e.target.value);$('distanceSliderValue').textContent=state.distance;updateRadar();});
+    $('distanceSlider').addEventListener('change',()=>logEvent('Simulated distance updated',`Virtual forward distance: ${state.distance} cm`,'sim'));
+    document.querySelectorAll('[data-scenario]').forEach(btn=>btn.addEventListener('click',()=>runScenario(btn.dataset.scenario)));
+    $('autoObstacleToggle').addEventListener('change',e=>{state.autoObstacle=e.target.checked;startAutoSimulation();logEvent('Automatic obstacle simulation',state.autoObstacle?'Enabled':'Disabled','sim');});
+    $('directionSimToggle').addEventListener('change',e=>{state.directionEnabled=e.target.checked;updateDirections();logEvent('Direction simulation',state.directionEnabled?'Enabled':'Disabled','sim');});
+    $('directionIntensitySlider').addEventListener('input',e=>{state.directionIntensity=Number(e.target.value);$('directionIntensityValue').textContent=state.directionIntensity;});
+    document.querySelectorAll('[data-direction]').forEach(btn=>btn.addEventListener('click',()=>triggerDirection(btn.dataset.direction)));
+    $('autoDirectionToggle').addEventListener('change',e=>{state.autoDirection=e.target.checked;startAutoSimulation();logEvent('Automatic direction simulation',state.autoDirection?'Enabled':'Disabled','sim');});
+    $('uncertainDirectionBtn').addEventListener('click',()=>triggerDirection('uncertain'));
+    $('autoSoundToggle').addEventListener('change',e=>{state.autoSound=e.target.checked;startAutoSimulation();logEvent('Automatic simulated sound',state.autoSound?'Enabled':'Disabled','sim');});
+    $('simSoundBtn').addEventListener('click',triggerSimulatedSound);
+    $('resetSimulationBtn').addEventListener('click',resetSimulation);
+    $('stopAllBtn').addEventListener('click',()=>{stopMicrophone('Stopped from Settings.');state.autoObstacle=false;state.autoDirection=false;state.autoSound=false;$('autoObstacleToggle').checked=false;$('autoDirectionToggle').checked=false;$('autoSoundToggle').checked=false;startAutoSimulation();toast('All active inputs stopped.');});
+    $('directionSettingsBtn').addEventListener('click',()=>{setTab('settings');$('directionSettings').scrollIntoView({behavior:'smooth',block:'start'});});
+    $('clearLogBtn').addEventListener('click',()=>{state.events=[];state.lastLog=Object.create(null);try{localStorage.removeItem(STORAGE_KEY);}catch(_){}renderActivity();toast('Activity log cleared.');});
+    loadEvents();
+    renderAcousticEvents(); renderAcousticBlips(); updateClassifierStatus('idle','On-device sound classifier loads when microphone monitoring starts.'); updateDistanceCalibrationUI();
+    logEvent('Application initialized','SilentAlert mobile demonstration ready. Sensor hardware is not connected.');
+    updateRadar(); updateDirections(); updateStatus(); updateAcousticRadar(); updateCalibrationUI(); updatePanUI(); updatePanControls();
+    if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  })();
   </script>
 </body>
 </html>
