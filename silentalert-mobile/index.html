@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090d14">
-  <meta name="description" content="SilentAlert experimental acoustic radar and simulated obstacle monitoring.">
-  <title>SilentAlert — Loading Acoustic Radar</title>
+  <meta name="description" content="SilentAlert mono microphone intensity scan and simulated obstacle monitor.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>SilentAlert — Mono Pan Monitor</title>
   <style>
     :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#090d14;color:#edf4fb}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
@@ -19,46 +21,38 @@
   <main id="boot">
     <div class="mark" aria-hidden="true">◉</div>
     <h1>SILENTALERT</h1>
-    <p><span class="pulse"></span>Loading experimental Acoustic Radar…</p>
-    <p>This first load assembles the compressed application locally in your browser.</p>
+    <p><span class="pulse"></span>Loading mono acoustic pan monitor…</p>
+    <p>The static app is assembled locally in this browser. Microphone access is requested only after you tap START MICROPHONE.</p>
   </main>
   <script>
     (async () => {
       const parts = [
-        "./acoustic-app.part01.b64",
-        "./acoustic-app.part02.b64",
-        "./acoustic-app.part03.b64",
-        "./acoustic-app.part04.b64"
+        './mono-pan-app.part01.b64','./mono-pan-app.part02.b64','./mono-pan-app.part03.b64',
+        './mono-pan-app.part04.b64','./mono-pan-app.part05.b64','./mono-pan-app.part06.b64','./mono-pan-app.part07.b64'
       ];
-      if (!("DecompressionStream" in window)) {
-        throw new Error("This browser cannot open the compressed app package. Update Chrome, Safari, or Firefox and try again.");
+      try {
+        if (!('DecompressionStream' in window)) throw new Error('This browser cannot unpack the app. Update your mobile browser and reload.');
+        const segments = await Promise.all(parts.map(async url => {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('Could not load app segment: ' + url);
+          return response.text();
+        }));
+        const encoded = segments.join('');
+        if (encoded.length % 4) throw new Error('The application package is incomplete. Reload this page.');
+        const binary = atob(encoded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        const appHtml = await new Response(stream).text();
+        document.open(); document.write(appHtml); document.close();
+      } catch (error) {
+        const root=document.getElementById('boot'); root.innerHTML='';
+        const title=document.createElement('h1'); title.textContent='Could not load SilentAlert';
+        const detail=document.createElement('p'); detail.textContent=error?.message||'Unknown loading error';
+        const hint=document.createElement('p'); hint.textContent='Check your connection and reload. The full source is available in this repository folder.';
+        root.append(title,detail,hint);
       }
-      const encodedParts = await Promise.all(parts.map(async (url) => {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error("Could not load app package segment: " + url);
-        return response.text();
-      }));
-      const encoded = encodedParts.join("");
-      if (encoded.length % 4 !== 0) throw new Error("The app package is incomplete. Reload this page.");
-      const binary = atob(encoded);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      const gzipStream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-      const appHtml = await new Response(gzipStream).text();
-      document.open();
-      document.write(appHtml);
-      document.close();
-    })().catch((error) => {
-      const root = document.getElementById("boot");
-      root.innerHTML = "";
-      const title = document.createElement("h1");
-      title.textContent = "Could not load SilentAlert";
-      const detail = document.createElement("p");
-      detail.textContent = error && error.message ? error.message : "An unknown loading error occurred.";
-      const tip = document.createElement("p");
-      tip.textContent = "Check your connection and reload. You can also open the project files from the GitHub repository.";
-      root.append(title, detail, tip);
-    });
+    })();
   </script>
 </body>
 </html>
