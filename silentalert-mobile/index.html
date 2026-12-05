@@ -321,7 +321,7 @@
         <div class="eyebrow">Environmental awareness</div>
         <h1 class="page-heading">Monitor</h1>
         <div class="sound-alert hidden" id="soundAlertBanner" role="alert" aria-live="assertive">
-          <div class="sound-alert-icon" aria-hidden="true">!</div>
+          <div class="sound-alert-icon" id="soundAlertIcon" aria-hidden="true">!</div>
           <div class="sound-alert-copy"><div class="sound-alert-kicker">ENVIRONMENTAL SOUND ALERT</div><div class="sound-alert-title" id="soundAlertTitle">SOUND DETECTED</div><div class="sound-alert-detail" id="soundAlertDetail">Microphone signal exceeded the alert threshold.</div></div>
           <div class="sound-alert-level"><span id="soundAlertLevel">0</span><small>RELATIVE %</small></div>
         </div>
@@ -1136,7 +1136,11 @@
       banner.classList.toggle('hidden',!active);
       banner.classList.toggle('active',active);
       if(!active) return;
-      $('soundAlertTitle').textContent=state.micLevel>=Math.max(60,state.sensitivity+30)?'HIGH SOUND DETECTED':'SOUND DETECTED';
+      const latest=state.acousticEvents[0];
+      const classified=latest&&latest.category!=='unknown'&&Date.now()-(latest.lastActiveAt||latest.timestamp)<ACOUSTIC_MARKER_TTL;
+      const descriptor=classified?soundDescriptor(latest.label,latest.category):null;
+      $('soundAlertIcon').textContent=descriptor?descriptor.icon:'!';
+      $('soundAlertTitle').textContent=descriptor?descriptor.name.toUpperCase():(state.micLevel>=Math.max(60,state.sensitivity+30)?'HIGH SOUND DETECTED':'SOUND DETECTED');
       $('soundAlertLevel').textContent=Math.round(state.micLevel);
       $('soundAlertDetail').textContent=state.mode==='simulation'?'SIMULATED SOUND EVENT · NOT A LIVE SENSOR READING':state.channelCount===1?(state.panEstimateValid?`MONO MIC · PAN ESTIMATE ${state.panEstimateDirection.toUpperCase()}`:'MONO MIC · FRONT REFERENCE · LEFT / RIGHT REQUIRES A SWEEP'):'LIVE MICROPHONE · RELATIVE SIGNAL THRESHOLD EXCEEDED';
     }
