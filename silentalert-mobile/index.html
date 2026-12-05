@@ -304,18 +304,19 @@
         </section>
 
         <section class="panel" id="acousticRadarPanel">
-          <div class="panel-head"><div><div class="panel-title">ACOUSTIC RADAR</div><div class="panel-kicker">Live acoustic activity · experimental direction</div></div><span class="tag neutral" id="acousticRadarTag">WAITING FOR MIC</span></div>
+          <div class="panel-head"><div><div class="panel-title">ACOUSTIC RADAR</div><div class="panel-kicker">Stereo bearing guestimate · calibrated 0–10 m range</div></div><span class="tag neutral" id="acousticRadarTag">WAITING FOR MIC</span></div>
           <div class="sound-radar-wrap">
             <svg class="sound-radar" id="soundRadar" viewBox="0 0 320 320" role="img" aria-label="Approximate acoustic radar. Pings show estimated bearing and calibrated relative distance, not guaranteed physical source positions.">
               <circle class="ring" cx="160" cy="160" r="24"/><circle class="ring" cx="160" cy="160" r="48"/><circle class="ring" cx="160" cy="160" r="72"/><circle class="ring" cx="160" cy="160" r="96"/><circle class="ring" cx="160" cy="160" r="120"/>
               <path class="axis" d="M160 22 V298 M22 160 H298 M62 62 L258 258 M258 62 L62 258"/>
               <text class="radar-label" x="160" y="15" text-anchor="middle">FRONT</text><text class="radar-label" x="160" y="313" text-anchor="middle">BACK</text>
+              <g class="range-label"><text x="166" y="139">2 m</text><text x="166" y="115">4 m</text><text x="166" y="91">6 m</text><text x="166" y="67">8 m</text><text x="166" y="43">10 m</text></g>
               <g class="sweep-group" id="soundRadarSweep"><path class="radar-sweep-fill" d="M160 160 L160 38 A122 122 0 0 1 265.7 99 Z"/><line class="radar-sweep-line" x1="160" y1="160" x2="160" y2="38"/></g>
               <g id="soundRadarBlips" aria-hidden="true"></g>
               <circle class="user-core" cx="160" cy="160" r="8"/><text class="radar-label" x="160" y="181" text-anchor="middle">MIC</text>
             </svg>
           </div>
-          <div class="radar-caption"><span id="soundRadarMode">WAITING FOR AUDIO</span><span id="soundRadarBearing">ACTIVITY ONLY · NO BEARING</span></div>
+          <div class="radar-caption"><span id="soundRadarMode">WAITING FOR AUDIO</span><span id="soundRadarBearing">0–10 M RANGE · BEARING UNCERTAIN</span></div>
           <div class="radar-stats">
             <div class="stat-cell"><div class="stat-label">RELATIVE SIGNAL</div><div class="stat-value" id="soundRadarStrength">0<span class="stat-unit">%</span></div></div>
             <div class="stat-cell"><div class="stat-label">BEARING</div><div class="stat-value" id="soundRadarDirection" style="font-size:13px">UNKNOWN</div></div>
@@ -729,6 +730,7 @@
         circle.setAttribute('class','radar-blip '+event.category+(event.direction?'':' bearing-unknown')); circle.setAttribute('opacity',opacity.toFixed(2));
         const title=document.createElementNS('http://www.w3.org/2000/svg','title'); title.textContent=`${event.category==='unknown'?'Sound':event.category} · ${event.direction||'bearing unknown'} · ${event.distanceM==null?'distance uncalibrated':event.distanceM.toFixed(1)+' metres estimated'} · relative level ${event.level}%`;
         circle.appendChild(title); group.appendChild(circle);
+        if(!event.direction) { const unknown=document.createElementNS('http://www.w3.org/2000/svg','text'); unknown.setAttribute('x',x.toFixed(1)); unknown.setAttribute('y',(y+3).toFixed(1)); unknown.setAttribute('text-anchor','middle'); unknown.setAttribute('font-size','8'); unknown.setAttribute('font-weight','900'); unknown.setAttribute('fill','#101722'); unknown.textContent='?'; group.appendChild(unknown); }
       });
     }
     function updateAcousticRadar() {
@@ -995,9 +997,9 @@
     function toast(message) { const t=$('toast'); t.textContent=message; t.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>t.classList.remove('show'),2400); }
     function setTab(tab) {
       document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-      $(`${tab}Screen`).classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-      window.scrollTo({top:0,behavior:'smooth'});    }
+      $(`${tab}Screen`).classList.add('active');      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
     function setMode(mode) {
       if (!['live','simulation','hardware'].includes(mode)) mode='live';
       if (mode!=='live' && state.micOn) stopMicrophone('Microphone stopped because a non-live mode was selected.');
