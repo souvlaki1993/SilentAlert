@@ -354,7 +354,7 @@
             <svg class="sound-radar" id="soundRadar" viewBox="0 0 520 520" role="img" aria-label="Approximate acoustic radar. Pings show estimated bearing and calibrated relative distance, not guaranteed physical source positions.">
               <circle class="ring" cx="260" cy="260" r="30"/><circle class="ring" cx="260" cy="260" r="60"/><circle class="ring" cx="260" cy="260" r="90"/><circle class="ring" cx="260" cy="260" r="120"/><circle class="ring" cx="260" cy="260" r="150"/><circle class="ring" cx="260" cy="260" r="180"/><circle class="ring" cx="260" cy="260" r="210"/><circle class="ring" cx="260" cy="260" r="240"/>
               <path class="axis" d="M260 20 V500 M20 260 H500 M90 90 L430 430 M430 90 L90 430"/>
-              <text class="radar-label" x="260" y="14" text-anchor="middle">N</text><text class="radar-label" x="506" y="264" text-anchor="middle">E</text><text class="radar-label" x="260" y="506" text-anchor="middle">S</text><text class="radar-label" x="14" y="264" text-anchor="middle">W</text>
+              <text class="radar-label" id="radarNorthLabel" x="260" y="14" text-anchor="middle">N?</text><text class="radar-label" x="506" y="264" text-anchor="middle">E</text><text class="radar-label" x="260" y="506" text-anchor="middle">S</text><text class="radar-label" x="14" y="264" text-anchor="middle">W</text>
               <g class="range-label" id="acousticRangeLabels"></g>
               <g class="sweep-group" id="soundRadarSweep"><path class="radar-sweep-fill" d="M260 260 L260 20 A240 240 0 0 1 468 138 Z"/><line class="radar-sweep-line" x1="260" y1="260" x2="260" y2="20"/></g>
               <g id="soundRadarBlips" aria-hidden="true"></g>
@@ -893,6 +893,8 @@
           status.textContent=ref+' · '+Math.round(state.compassHeading)+'°';status.className='tag '+(state.compassReference==='true'?'simulated':'neutral');
         }else{status.textContent=state.compassEnabled?'WAITING FOR COMPASS':'NORTH NOT LOCKED';status.className='tag neutral';}
       }
+      const northLabel=$('radarNorthLabel');
+      if(northLabel) northLabel.textContent=state.compassReference==='true'?'N':state.compassReference==='magnetic'?'MN':'N?';
       const n=$('northReferenceNote');
       if(n){
         if(state.compassReference==='true') n.textContent='True-north reference active. Compass bearing is corrected or supplied as true heading.';
@@ -1023,10 +1025,9 @@
     function handleCompassOrientation(event){
       let heading=null,reference='magnetic',source='deviceorientation';
       if(Number.isFinite(event.webkitCompassHeading)){heading=event.webkitCompassHeading;reference='true';source='webkitCompassHeading';}
-      else if(Number.isFinite(event.alpha)){
+      else if(event.absolute===true&&Number.isFinite(event.alpha)){
         heading=(360-event.alpha+360)%360;
-        reference='magnetic';
-        if(event.absolute===true) source='deviceorientationabsolute';
+        reference='magnetic';source='deviceorientationabsolute';
       }
       if(!Number.isFinite(heading)) return;
       if(reference!=='true'&&Number.isFinite(state.compassDeclination)){
@@ -1045,7 +1046,7 @@
           const response=await fetch(url,{mode:'cors',cache:'no-store'});
           if(!response.ok) throw new Error('Declination service returned '+response.status);
           const csv=await response.text();
-          const row=csv.split(/\\r?\\n/).filter(line=>line.trim()&&!line.trim().startsWith('#')).pop();
+          const row=csv.split(/\r?\n/).filter(line=>line.trim()&&!line.trim().startsWith('#')).pop();
           const fields=row?row.split(',').map(value=>value.trim()):[];
           const declination=Number(fields[4]);
           if(!Number.isFinite(declination)) throw new Error('Declination value was not found in the response.');
