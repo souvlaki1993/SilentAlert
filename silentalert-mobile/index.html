@@ -782,7 +782,7 @@
         const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
         circle.setAttribute('cx',x.toFixed(1)); circle.setAttribute('cy',y.toFixed(1)); circle.setAttribute('r',markerRadius.toFixed(1));
         circle.setAttribute('class','radar-blip '+category+(event.direction?'':' bearing-unknown')); circle.setAttribute('opacity',opacity.toFixed(2));
-        const title=document.createElementNS('http://www.w3.org/2000/svg','title'); title.textContent=\`${category==='alarm'?'Siren / alarm':category==='unknown'?'Unknown sound':category} · ${event.label||'classification pending'} · ${event.direction||'bearing unknown'} · ${event.distanceM==null?'distance uncalibrated':event.distanceM.toFixed(1)+' metres estimated'} · relative level ${event.level}%\`;
+        const title=document.createElementNS('http://www.w3.org/2000/svg','title'); title.textContent=`${category==='alarm'?'Siren / alarm':category==='unknown'?'Unknown sound':category} · ${event.label||'classification pending'} · ${event.direction||'bearing unknown'} · ${event.distanceM==null?'distance uncalibrated':event.distanceM.toFixed(1)+' metres estimated'} · relative level ${event.level}%`;
         circle.appendChild(title); group.appendChild(circle);
         const markerText=document.createElementNS('http://www.w3.org/2000/svg','text');
         markerText.setAttribute('x',x.toFixed(1)); markerText.setAttribute('y',y.toFixed(1)); markerText.setAttribute('class','radar-blip-label'); markerText.setAttribute('font-size',category==='alarm'?'14':'11'); markerText.textContent=glyph; markerText.setAttribute('opacity',opacity.toFixed(2)); group.appendChild(markerText);
