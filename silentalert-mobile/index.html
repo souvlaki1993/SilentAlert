@@ -7,7 +7,7 @@
   <meta name="description" content="SilentAlert mobile-first assistive monitoring demonstration with live multi-channel microphone analysis and simulated sensors.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>SilentAlert — Assistive Monitor</title>
+  <title>SilentAlert — Walking Monitor</title>
   <style>
     :root {
       color-scheme: dark;
@@ -48,6 +48,36 @@
     .mode-chip.hardware .dot { background: var(--red); box-shadow: 0 0 0 3px rgba(255,110,122,.12); }
     .screen { display: none; animation: appear .22s ease both; }
     .screen.active { display: block; }
+/* Compact walking-first acoustic screen; LiDAR has its own tab. */
+#monitorScreen > .eyebrow,#monitorScreen > .page-heading,#monitorScreen #statusBanner,#monitorScreen #directionPanel,#monitorScreen #sensorPanel{display:none!important}
+#monitorScreen{padding-top:4px}
+#monitorScreen #soundAlertBanner{margin:0 0 8px;padding:9px 10px;border-radius:14px;gap:8px}
+#monitorScreen .sound-alert-icon{width:32px;height:32px;border-radius:10px;font-size:18px}
+#monitorScreen .sound-alert-title{font-size:15px}
+#monitorScreen .sound-alert-level{font-size:19px}
+#monitorScreen #acousticRadarPanel{padding:11px;margin-bottom:8px;border-radius:16px}
+#monitorScreen #acousticRadarPanel .panel-head{margin-bottom:4px}
+#monitorScreen #acousticRadarPanel .panel-title{font-size:11px}
+#monitorScreen #acousticRadarPanel .panel-kicker{font-size:9px}
+#monitorScreen .sound-radar-wrap{max-width:218px}
+#monitorScreen .sound-radar{max-height:218px}
+#monitorScreen #acousticRadarPanel .radar-caption{font-size:8px;margin-top:-5px}
+#monitorScreen #acousticRadarPanel .radar-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px}
+#monitorScreen #acousticRadarPanel .radar-stats .stat-cell:first-child{display:none}
+#monitorScreen #acousticRadarPanel .stat-cell{padding:7px}
+#monitorScreen #acousticRadarPanel .stat-value{font-size:13px!important;margin-top:3px}
+#monitorScreen .channel-strip,#monitorScreen .acoustic-history{display:none!important}
+#monitorScreen .acoustic-classifier-status{padding:6px 8px;margin-top:6px;font-size:8px}
+#monitorScreen #audioPanel{padding:10px 11px;margin-bottom:8px;border-radius:14px}
+#monitorScreen #audioPanel .panel-head{margin-bottom:5px}
+#monitorScreen #audioPanel .audio-value{font-size:21px}
+#monitorScreen #audioPanel .meter-track{height:5px;margin:7px 0 3px}
+#monitorScreen #audioPanel .waveform,#monitorScreen #audioPanel .setting-description{display:none}
+#monitorScreen #audioPanel .button-row{margin-top:7px}
+#monitorScreen #audioPanel .btn{min-height:38px}
+#lidarScreen #radarPanel{margin-top:10px}
+@media(max-height:740px){#monitorScreen .sound-radar-wrap{max-width:190px}#monitorScreen #acousticRadarPanel{padding:9px}}
+
     @keyframes appear { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: none; } }
     .eyebrow { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
     .page-heading { margin: 8px 0 15px; font-size: 25px; line-height: 1.12; letter-spacing: -.045em; font-weight: 760; }
@@ -262,7 +292,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h3l2.2-5 3.6 10 2.2-5H20"/><path d="M12 2.8a9.2 9.2 0 1 0 9.2 9.2" opacity=".45"/></svg></div>
-        <div><div class="brand-name">SILENTALERT</div><div class="brand-sub">Assistive environment monitor</div></div>
+        <div><div class="brand-name">SILENTALERT</div><div class="brand-sub">Walking awareness · acoustic + LiDAR</div></div>
       </div>
       <div class="mode-chip live" id="modeChip"><span class="dot"></span><span id="modeChipText">LIVE + SIM</span></div>
     </header>
@@ -281,27 +311,7 @@
           <div class="status-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></div>
         </div>
 
-        <section class="panel" id="radarPanel">
-          <div class="panel-head"><div><div class="panel-title">FORWARD OBSTACLE RADAR</div><div class="panel-kicker">Single-axis distance visualization</div></div><span class="tag simulated" id="radarTag">SIMULATED</span></div>
-          <div class="radar-wrap">
-            <svg class="radar" viewBox="0 0 340 246" role="img" aria-label="Forward-facing simulated distance radar. This is not a 360-degree scanner.">
-              <defs><linearGradient id="coneGradient" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#55d6e8" stop-opacity=".02"/><stop offset="1" stop-color="#55d6e8" stop-opacity=".12"/></linearGradient></defs>
-              <path class="cone" d="M170 215 L82 48 Q170 10 258 48 Z" fill="url(#coneGradient)"/>
-              <path class="ring" d="M116 215 A54 54 0 0 1 224 215"/><path class="ring" d="M62 215 A108 108 0 0 1 278 215"/><path class="ring" d="M23 215 A147 147 0 0 1 317 215"/>
-              <path class="axis" d="M170 215 V20"/><path class="sweep" d="M170 215 L92 68 M170 215 L248 68"/>
-              <text class="radar-label" x="170" y="14" text-anchor="middle">FRONT</text>
-              <text class="range-label" x="231" y="166">1 m</text><text class="range-label" x="285" y="111">2 m</text><text class="range-label" x="301" y="70">3 m</text>
-              <circle class="obstacle none" id="radarObstacle" cx="170" cy="116" r="7"/>
-              <circle class="user-core" cx="170" cy="215" r="7"/>
-              <text class="radar-label" x="170" y="239" text-anchor="middle">YOU</text>
-            </svg>
-            <div class="radar-caption"><span>FORWARD FIELD OF VIEW</span><span id="radarReadingCaption">NO OBSTACLE</span></div>
-          </div>
-          <div class="radar-stats">
-            <div class="stat-cell"><div class="stat-label">DISTANCE</div><div class="stat-value" id="distanceValue">— <span class="stat-unit">cm</span></div></div>
-            <div class="stat-cell"><div class="stat-label">OBSTACLE STATUS</div><div class="stat-value" id="obstacleStatus" style="font-size:13px">CLEAR</div></div>
-          </div>
-        </section>
+        
 
         <section class="panel" id="acousticRadarPanel">
           <div class="panel-head"><div><div class="panel-title">ACOUSTIC RADAR</div><div class="panel-kicker">Stereo bearing guestimate · calibrated 0–10 m range</div></div><span class="tag neutral" id="acousticRadarTag">WAITING FOR MIC</span></div>
@@ -359,7 +369,34 @@
           <div class="direction-footer"><div class="direction-note" id="directionNote">Direction requires multiple browser-exposed channels and per-phone calibration.</div><button class="small-link" id="directionSettingsBtn">SIM CONTROLS ↗</button></div>
         </section>
 
-        <section class="panel" id="sensorPanel">
+        
+        <div class="footnote">Research demonstration only. Simulated sensor values are not hardware measurements and this prototype does not guarantee hazard detection or prevent accidents.</div>
+      </section>
+
+      <section class="screen" id="lidarScreen" aria-label="LiDAR">
+<div class="eyebrow">Independent distance sensor</div><h1 class="page-heading">LiDAR</h1>
+<div class="panel-kicker" style="margin:0 2px 10px">Forward obstacle sensing is displayed separately from acoustic detection.</div>
+<section class="panel" id="radarPanel">
+          <div class="panel-head"><div><div class="panel-title">FORWARD OBSTACLE RADAR</div><div class="panel-kicker">Single-axis distance visualization</div></div><span class="tag simulated" id="radarTag">SIMULATED</span></div>
+          <div class="radar-wrap">
+            <svg class="radar" viewBox="0 0 340 246" role="img" aria-label="Forward-facing simulated distance radar. This is not a 360-degree scanner.">
+              <defs><linearGradient id="coneGradient" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#55d6e8" stop-opacity=".02"/><stop offset="1" stop-color="#55d6e8" stop-opacity=".12"/></linearGradient></defs>
+              <path class="cone" d="M170 215 L82 48 Q170 10 258 48 Z" fill="url(#coneGradient)"/>
+              <path class="ring" d="M116 215 A54 54 0 0 1 224 215"/><path class="ring" d="M62 215 A108 108 0 0 1 278 215"/><path class="ring" d="M23 215 A147 147 0 0 1 317 215"/>
+              <path class="axis" d="M170 215 V20"/><path class="sweep" d="M170 215 L92 68 M170 215 L248 68"/>
+              <text class="radar-label" x="170" y="14" text-anchor="middle">FRONT</text>
+              <text class="range-label" x="231" y="166">1 m</text><text class="range-label" x="285" y="111">2 m</text><text class="range-label" x="301" y="70">3 m</text>
+              <circle class="obstacle none" id="radarObstacle" cx="170" cy="116" r="7"/>
+              <circle class="user-core" cx="170" cy="215" r="7"/>
+              <text class="radar-label" x="170" y="239" text-anchor="middle">YOU</text>
+            </svg>
+            <div class="radar-caption"><span>FORWARD FIELD OF VIEW</span><span id="radarReadingCaption">NO OBSTACLE</span></div>
+          </div>
+          <div class="radar-stats">
+            <div class="stat-cell"><div class="stat-label">DISTANCE</div><div class="stat-value" id="distanceValue">— <span class="stat-unit">cm</span></div></div>
+            <div class="stat-cell"><div class="stat-label">OBSTACLE STATUS</div><div class="stat-value" id="obstacleStatus" style="font-size:13px">CLEAR</div></div>
+          </div>
+        </section><section class="panel" id="sensorPanel">
           <div class="panel-head"><div><div class="panel-title">SENSOR SNAPSHOT</div><div class="panel-kicker">Live and simulated sources shown separately</div></div><span class="tag simulated">PROTOTYPE</span></div>
           <div class="sensor-row"><div><div class="sensor-name">Phone microphone</div><div class="sensor-sub">Audio input / relative signal</div></div><div class="sensor-value" id="micSensorValue">OFF</div></div>
           <div class="sensor-row"><div><div class="sensor-name">VL53L0X distance sensor</div><div class="sensor-sub" id="lidarSensorSub">Forward-axis simulation</div></div><div class="sensor-value" id="lidarSensorValue">SIMULATED</div></div>
@@ -367,10 +404,9 @@
           <div class="sensor-row"><div><div class="sensor-name">Last simulated distance update</div><div class="sensor-sub">Most recent virtual VL53L0X reading</div></div><div class="sensor-value" id="lastLidarReading">—</div></div>
           <div class="sensor-row"><div><div class="sensor-name">ESP32-WROOM-32</div><div class="sensor-sub">Hardware controller</div></div><div class="sensor-value" style="color:var(--red)">NOT CONNECTED</div></div>
         </section>
-        <div class="footnote">Research demonstration only. Simulated sensor values are not hardware measurements and this prototype does not guarantee hazard detection or prevent accidents.</div>
-      </section>
+<div class="footnote">LiDAR values are simulated until VL53L0X hardware is connected. They are not acoustic range estimates.</div></section>
 
-      <section class="screen" id="activityScreen" aria-label="Activity">
+<section class="screen" id="activityScreen" aria-label="Activity">
         <div class="eyebrow">Recent system events</div><h1 class="page-heading">Activity</h1>
         <div class="panel">
           <div class="panel-head"><div><div class="panel-title">EVENT TIMELINE</div><div class="panel-kicker" id="activityCount">0 events recorded on this device</div></div><button class="small-link" id="clearLogBtn">CLEAR LOG</button></div>
@@ -463,6 +499,7 @@
 
   <nav class="bottom-nav" aria-label="Main navigation">
     <button class="nav-btn active" data-tab="monitor"><svg viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-8 2 2h4"/><path d="M3 4v16h18" opacity=".35"/></svg><span>MONITOR</span></button>
+    <button class="nav-btn" data-tab="lidar"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/><circle cx="12" cy="12" r="2"/></svg><span>LIDAR</span></button>
     <button class="nav-btn" data-tab="activity"><svg viewBox="0 0 24 24"><path d="M5 4h14M5 9h14M5 14h9M5 19h9"/><circle cx="3" cy="4" r=".5" fill="currentColor"/><circle cx="3" cy="9" r=".5" fill="currentColor"/><circle cx="3" cy="14" r=".5" fill="currentColor"/><circle cx="3" cy="19" r=".5" fill="currentColor"/></svg><span>ACTIVITY</span></button>
     <button class="nav-btn" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-1.8 3.1-2.2-.5a8 8 0 0 1-1.8 1l-.8 2.2h-3.6l-.8-2.2a8 8 0 0 1-1.8-1l-2.2.5-1.8-3.1 1.1-1.9a8 8 0 0 1 0-2l-1.1-1.9 1.8-3.1 2.2.5a8 8 0 0 1 1.8-1L10.4 4h3.6l.8 2.2a8 8 0 0 1 1.8 1l2.2-.5 1.8 3.1-1.1 1.9a8 8 0 0 1-.1 3.3Z" transform="translate(0 -1) scale(1 .92)"/></svg><span>SETTINGS</span></button>
   </nav>
