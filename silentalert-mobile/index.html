@@ -752,7 +752,8 @@
       const lx=Math.log(lower.rms),ux=Math.log(upper.rms),ratio=ux===lx?0:(x-lx)/(ux-lx);
       return Math.max(0.5,Math.min(10,Math.exp(Math.log(lower.distance)+ratio*(Math.log(upper.distance)-Math.log(lower.distance)))));
     }
-    function distanceConfidenceLabel(){const n=(state.distanceCalibration?.points||[]).length;return n>=4?'MEDIUM':n>=2?'LOW':'VERY LOW';}
+    function distanceConfidenceLabel(){const n=(state.distanceCalibration?.points||[]).length;return n>=4?'4-POINT PROFILE':n>=2?'MULTI-POINT':'SINGLE-POINT';}
+    function directionConfidenceLabel(value){return value>=0.15?'HIGH':value>=0.07?'MODERATE':value>=0.035?'LOW':'UNCERTAIN';}
     function updateDistanceCalibrationUI() {
       const points=(state.distanceCalibration?.points||[]).slice().sort((a,b)=>a.distance-b.distance),count=points.length;
       if($('distanceCalibrationTag')){$('distanceCalibrationTag').textContent=count?count+'/4 POINTS':'NOT CALIBRATED';$('distanceCalibrationTag').className='tag '+(count>=4?'simulated':'neutral');}
@@ -804,6 +805,7 @@
       const item=state.acousticEvents.find(event=>event.id===state.lastAcousticEventId);
       if(!item||Date.now()-(item.lastActiveAt||item.timestamp)>6500) return;
       item.category=category; item.score=score; item.label=label;
+      updateAcousticRadar();
       if(state.walkingAlertEnabled&&navigator.vibrate){try{if(category==='alarm')navigator.vibrate([180,70,180,70,320]);else if(category==='vehicle')navigator.vibrate([120,60,120]);else if(category==='impact')navigator.vibrate([220,80,220]);}catch(_){}}
       renderAcousticEvents(); renderAcousticBlips();
     }
@@ -818,7 +820,7 @@
         const icon=document.createElement('div'); icon.className='acoustic-event-icon '+event.category; icon.textContent=descriptor.icon;
         const copy=document.createElement('div'); const name=document.createElement('div'); name.className='acoustic-event-name'; name.textContent=descriptor.name;
         const detail=document.createElement('div'); detail.className='acoustic-event-detail'; detail.textContent=`${event.category==='unknown'?'Unclassified':event.label} · ${event.direction?event.direction.toUpperCase():'bearing uncertain'} · ${event.distanceM==null?'range unavailable':event.distanceM.toFixed(1)+' m estimated'}`;
-        const confidence=document.createElement('div'); confidence.className='acoustic-event-detail'; confidence.textContent=`Classification ${event.score>0?Math.round(event.score*100)+'%' : 'pending'} · range confidence ${event.distanceM==null?'—':event.distanceConfidence||'very low'}`;
+        const confidence=document.createElement('div'); confidence.className='acoustic-event-detail'; confidence.textContent=`Class ${event.score>0?Math.round(event.score*100)+'%' : 'pending'} · bearing ${event.direction?directionConfidenceLabel(event.directionConfidence||0):'uncertain'} · range ${event.distanceM==null?'—':event.distanceConfidence||'uncalibrated'}`;
         copy.append(name,detail,confidence);
         const meta=document.createElement('div'); meta.className='acoustic-event-meta'; meta.textContent=`PEAK ${event.peakLevel||event.level}% · ${new Date(event.timestamp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
         row.append(icon,copy,meta); list.appendChild(row);
@@ -898,7 +900,7 @@
       $('soundRadarStrength').innerHTML=`${Math.round(strength)}<span class="stat-unit">%</span>`;
       const latestEvent=state.acousticEvents[0]; $('soundRadarDistance').textContent=latestEvent?.distanceM!=null?`${latestEvent.distanceM.toFixed(1)} m est.`:'UNCALIBRATED'; $('soundRadarConfidence').textContent=latestEvent?.score>0?Math.round(latestEvent.score*100)+'%' : 'PENDING';
       $('soundRadarMode').textContent=state.micOn?'CONTINUOUS SWEEP · LIVE AUDIO':state.mode==='simulation'?'SIMULATION MODE':'START MICROPHONE';
-      $('soundRadarBearing').textContent=state.micEstimatedDirection?`${state.micEstimatedDirection.toUpperCase()} · CALIBRATED GUESTIMATE`:mono?'STEREO UNAVAILABLE':'BEARING UNCERTAIN';
+      $('soundRadarBearing').textContent=state.micEstimatedDirection?`${state.micEstimatedDirection.toUpperCase()} · ${directionConfidenceLabel(state.directionConfidence)} CONFIDENCE`:mono?'STEREO UNAVAILABLE':'BEARING UNCERTAIN';
       $('soundRadarDirection').textContent=state.micEstimatedDirection?state.micEstimatedDirection.toUpperCase():mono?'NO STEREO':'UNKNOWN';
       $('acousticRadarTag').textContent=state.micOn?(state.classifierReady?'AI CLASSIFIER READY':state.classifierLoading?'LOADING AI MODEL':'MONITORING'):state.mode==='simulation'?'SIMULATION':'WAITING FOR MIC';
       $('acousticRadarTag').className='tag '+(state.classifierReady?'simulated':'neutral');
