@@ -658,8 +658,8 @@
     function mapAcousticCategory(label) {
       const value=String(label||'').toLowerCase();
       if(/alarm|siren|smoke detector|fire alarm|car alarm|reversing beep/.test(value)) return 'alarm';
-      if(/speech|conversation|narration|monologue|shout|yell|whisper|babbling|child speech|screaming|laughter|laugh|crowd|people talking|children playing/.test(value)) return 'speech';
-      if(/vehicle|car |truck|motorcycle|motorbike|bus |engine|traffic|roadway|train|rail transport|aircraft|helicopter|vehicle horn|car passing/.test(value)) return 'vehicle';
+      if(/speech|conversation|narration|monologue|shout|yell|whisper|babbling|child speech|screaming|laughter|laugh|crowd|people talking|children playing|cough|sneeze|snoring|breathing|sigh|human sounds/.test(value)) return 'speech';
+      if(/vehicle|car\\b|truck|motorcycle|motorbike|bus\\b|engine|traffic|roadway|train|rail transport|aircraft|helicopter|vehicle horn|car passing/.test(value)) return 'vehicle';
       if(/dog|bark|barking|cat|meow|bird|chirp|animal|horse|cow/.test(value)) return 'animal';
       if(/footstep|walking|running|shoe/.test(value)) return 'footsteps';
       if(/doorbell|bell|chime|telephone ring|ringtone/.test(value)) return 'bell';
@@ -681,6 +681,7 @@
       if(/car|vehicle|engine|traffic|roadway|horn/.test(value)) return {name:'Car / vehicle',icon:'🚗'};
       if(/crowd|people talking|children playing/.test(value)) return {name:'People / crowd',icon:'👥'};
       if(/speech|conversation|narration|monologue|shout|yell|whisper|babbling|child speech|screaming|laughter|laugh/.test(value)) return {name:'People / speech',icon:'🗣️'};
+      if(/cough|sneeze|snoring|breathing|sigh/.test(value)) return {name:'Person sound',icon:'🧍'};
       if(/dog|bark/.test(value)) return {name:'Dog',icon:'🐕'};
       if(/cat|meow/.test(value)) return {name:'Cat',icon:'🐈'};
       if(/bird|chirp/.test(value)) return {name:'Bird',icon:'🐦'};
