@@ -59,15 +59,23 @@
 #monitorScreen #acousticRadarPanel .panel-head{margin-bottom:4px}
 #monitorScreen #acousticRadarPanel .panel-title{font-size:11px}
 #monitorScreen #acousticRadarPanel .panel-kicker{font-size:9px}
-#monitorScreen .sound-radar-wrap{max-width:218px}
-#monitorScreen .sound-radar{max-height:218px}
-#monitorScreen #acousticRadarPanel .radar-caption{font-size:8px;margin-top:-5px}
-#monitorScreen #acousticRadarPanel .radar-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px}
+#monitorScreen .sound-radar-wrap{max-width:320px}
+#monitorScreen .sound-radar{max-height:none}
+#monitorScreen #acousticRadarPanel .radar-caption{font-size:9px;margin-top:-2px}
+#monitorScreen #acousticRadarPanel .radar-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
 #monitorScreen #acousticRadarPanel .radar-stats .stat-cell:first-child{display:none}
 #monitorScreen #acousticRadarPanel .stat-cell{padding:7px}
 #monitorScreen #acousticRadarPanel .stat-value{font-size:13px!important;margin-top:3px}
-#monitorScreen .channel-strip,#monitorScreen .acoustic-history{display:none!important}
-#monitorScreen .acoustic-classifier-status{padding:6px 8px;margin-top:6px;font-size:8px}
+#monitorScreen .channel-strip{display:none!important}
+#monitorScreen .acoustic-history{display:block!important;margin-top:10px}
+#monitorScreen .acoustic-history-head{margin-bottom:4px}
+#monitorScreen .acoustic-event{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:7px 0}
+#monitorScreen .acoustic-event-icon{width:30px;height:30px;font-size:13px}
+#monitorScreen .acoustic-event-name{font-size:10px}
+#monitorScreen .acoustic-event-detail{font-size:8px}
+#monitorScreen .acoustic-event-meta{font-size:8px}
+#monitorScreen .acoustic-event-list{max-height:150px;overflow:auto}
+#monitorScreen .acoustic-classifier-status{padding:7px 8px;margin-top:8px;font-size:8px}
 #monitorScreen #audioPanel{padding:10px 11px;margin-bottom:8px;border-radius:14px}
 #monitorScreen #audioPanel .panel-head{margin-bottom:5px}
 #monitorScreen #audioPanel .audio-value{font-size:21px}
@@ -76,7 +84,7 @@
 #monitorScreen #audioPanel .button-row{margin-top:7px}
 #monitorScreen #audioPanel .btn{min-height:38px}
 #lidarScreen #radarPanel{margin-top:10px}
-@media(max-height:740px){#monitorScreen .sound-radar-wrap{max-width:190px}#monitorScreen #acousticRadarPanel{padding:9px}}
+@media(max-height:740px){#monitorScreen .sound-radar-wrap{max-width:280px}#monitorScreen #acousticRadarPanel{padding:9px}}
 
     @keyframes appear { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: none; } }
     .eyebrow { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
@@ -147,12 +155,13 @@
     .sound-radar .sweep-group { opacity: .12; transform-box: view-box; transform-origin: 160px 160px; }
     .sound-radar.running .sweep-group { opacity: 1; animation: acousticSweep 4.8s linear infinite; }
     @keyframes acousticSweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .radar-blip { stroke: rgba(255,255,255,.85); stroke-width: 1.2; filter: drop-shadow(0 0 6px currentColor); }
+    .radar-blip { stroke: rgba(255,255,255,.96); stroke-width: 2; filter: drop-shadow(0 0 8px currentColor); }
     .radar-blip.unknown { fill: #b5c4d4; color: #b5c4d4; }
     .radar-blip.speech { fill: #7b9cff; color: #7b9cff; }
     .radar-blip.impact { fill: #ffbf69; color: #ffbf69; }
     .radar-blip.vehicle { fill: #66e0a3; color: #66e0a3; }
-    .radar-blip.alarm { fill: #ff6e7a; color: #ff6e7a; }
+    .radar-blip.alarm { fill: #ff5368; color: #ff5368; }
+    .radar-blip-label { font-size: 10px; font-weight: 950; text-anchor: middle; dominant-baseline: central; fill: #08111b; pointer-events: none; }
     .acoustic-classifier-status { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 10px; margin-top:11px; border:1px solid rgba(85,214,232,.14); border-radius:11px; background:rgba(85,214,232,.045); color:#b9cad8; font-size:9px; line-height:1.4; }
     .acoustic-classifier-status strong { color:var(--cyan); font-size:9px; letter-spacing:.07em; }
     .acoustic-history { margin-top:14px; }
@@ -739,7 +748,7 @@
       if(!state.acousticEvents.length) { list.innerHTML='<div class="acoustic-empty">No sound events yet. Start monitoring to build a temporary session history.</div>'; return; }
       list.innerHTML='';
       const icons={unknown:'?',speech:'S',impact:'!',vehicle:'V',alarm:'A'};
-      const labels={unknown:'Unknown sound',speech:'Speech',impact:'Impact',vehicle:'Vehicle',alarm:'Alarm / siren'};
+      const labels={unknown:'Unknown sound',speech:'Speech',impact:'Impact',vehicle:'Vehicle',alarm:'Siren / alarm'};
       state.acousticEvents.slice(0,8).forEach(event=>{
         const row=document.createElement('div'); row.className='acoustic-event';
         const icon=document.createElement('div'); icon.className='acoustic-event-icon '+event.category; icon.textContent=icons[event.category]||'?';
@@ -762,12 +771,21 @@
         const rad=(bearing-90)*Math.PI/180;
         const radius=event.distanceM==null?120:Math.max(6,Math.min(120,(event.distanceM/10)*120));
         const x=160+radius*Math.cos(rad),y=160+radius*Math.sin(rad);
+        const category=event.category||'unknown';
+        const glyph={alarm:'!',speech:'S',vehicle:'V',impact:'•',unknown:'?'}[category]||'?';
+        const baseRadius=category==='alarm'?11:category==='vehicle'?10:category==='speech'?9.5:7.5;
+        const markerRadius=Math.min(20,baseRadius+(event.peakLevel||event.level)*.095);
+        const halo=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        halo.setAttribute('cx',x.toFixed(1)); halo.setAttribute('cy',y.toFixed(1)); halo.setAttribute('r',(markerRadius+6).toFixed(1));
+        halo.setAttribute('fill','none'); halo.setAttribute('stroke','currentColor'); halo.setAttribute('stroke-width','2');
+        halo.setAttribute('class','radar-blip '+category); halo.setAttribute('opacity',(opacity*.28).toFixed(2)); group.appendChild(halo);
         const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-        circle.setAttribute('cx',x.toFixed(1)); circle.setAttribute('cy',y.toFixed(1)); circle.setAttribute('r',(3.5+(event.peakLevel||event.level)*.105).toFixed(1));
-        circle.setAttribute('class','radar-blip '+event.category+(event.direction?'':' bearing-unknown')); circle.setAttribute('opacity',opacity.toFixed(2));
-        const title=document.createElementNS('http://www.w3.org/2000/svg','title'); title.textContent=`${event.category==='unknown'?'Sound':event.category} · ${event.direction||'bearing unknown'} · ${event.distanceM==null?'distance uncalibrated':event.distanceM.toFixed(1)+' metres estimated'} · relative level ${event.level}%`;
+        circle.setAttribute('cx',x.toFixed(1)); circle.setAttribute('cy',y.toFixed(1)); circle.setAttribute('r',markerRadius.toFixed(1));
+        circle.setAttribute('class','radar-blip '+category+(event.direction?'':' bearing-unknown')); circle.setAttribute('opacity',opacity.toFixed(2));
+        const title=document.createElementNS('http://www.w3.org/2000/svg','title'); title.textContent=\`${category==='alarm'?'Siren / alarm':category==='unknown'?'Unknown sound':category} · ${event.label||'classification pending'} · ${event.direction||'bearing unknown'} · ${event.distanceM==null?'distance uncalibrated':event.distanceM.toFixed(1)+' metres estimated'} · relative level ${event.level}%\`;
         circle.appendChild(title); group.appendChild(circle);
-        if(!event.direction) { const unknown=document.createElementNS('http://www.w3.org/2000/svg','text'); unknown.setAttribute('x',x.toFixed(1)); unknown.setAttribute('y',(y+3).toFixed(1)); unknown.setAttribute('text-anchor','middle'); unknown.setAttribute('font-size','8'); unknown.setAttribute('font-weight','900'); unknown.setAttribute('fill','#101722'); unknown.textContent='?'; group.appendChild(unknown); }
+        const markerText=document.createElementNS('http://www.w3.org/2000/svg','text');
+        markerText.setAttribute('x',x.toFixed(1)); markerText.setAttribute('y',y.toFixed(1)); markerText.setAttribute('class','radar-blip-label'); markerText.setAttribute('font-size',category==='alarm'?'14':'11'); markerText.textContent=glyph; markerText.setAttribute('opacity',opacity.toFixed(2)); group.appendChild(markerText);
       });
     }
     function updateAcousticRadar() {
