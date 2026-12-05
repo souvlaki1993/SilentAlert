@@ -162,6 +162,12 @@
     .radar-blip.vehicle { fill: #66e0a3; color: #66e0a3; }
     .radar-blip.alarm { fill: #ff5368; color: #ff5368; }
     .radar-blip-label { font-size: 10px; font-weight: 950; text-anchor: middle; dominant-baseline: central; fill: #08111b; pointer-events: none; }
+    .radar-legend { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin:0 0 8px; }
+    .radar-legend-item { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:8px; font-weight:900; letter-spacing:.08em; }
+    .radar-legend-item i { width:8px; height:8px; border-radius:50%; display:inline-block; background:#b5c4d4; box-shadow:0 0 8px currentColor; }
+    .radar-legend-item.siren i { background:#ff5368; color:#ff5368; }
+    .radar-legend-item.vehicle i { background:#66e0a3; color:#66e0a3; }
+    .radar-legend-item.speech i { background:#7b9cff; color:#7b9cff; }
     .acoustic-classifier-status { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 10px; margin-top:11px; border:1px solid rgba(85,214,232,.14); border-radius:11px; background:rgba(85,214,232,.045); color:#b9cad8; font-size:9px; line-height:1.4; }
     .acoustic-classifier-status strong { color:var(--cyan); font-size:9px; letter-spacing:.07em; }
     .acoustic-history { margin-top:14px; }
@@ -335,6 +341,7 @@
               <circle class="user-core" cx="160" cy="160" r="8"/><text class="radar-label" x="160" y="181" text-anchor="middle">MIC</text>
             </svg>
           </div>
+          <div class="radar-legend" aria-label="Sound category legend"><span class="radar-legend-item siren"><i></i>SIREN</span><span class="radar-legend-item vehicle"><i></i>VEHICLE</span><span class="radar-legend-item speech"><i></i>SPEECH</span></div>
           <div class="radar-caption"><span id="soundRadarMode">WAITING FOR AUDIO</span><span id="soundRadarBearing">0–10 M RANGE · BEARING UNCERTAIN</span></div>
           <div class="radar-stats">
             <div class="stat-cell"><div class="stat-label">RELATIVE SIGNAL</div><div class="stat-value" id="soundRadarStrength">0<span class="stat-unit">%</span></div></div>
