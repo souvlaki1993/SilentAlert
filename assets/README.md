@@ -1,1 +1,0 @@
-SilentAlert static prototype assets are supplied in the project ZIP. See the repository README for project constraints and setup.
